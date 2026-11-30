@@ -99,6 +99,8 @@ if(WIN32)
     src/RSX/present/rsx_present_policy.c
     src/RSX/draw/rsx_draw_batch.c
     src/RSX/sw/rsx_sw_render.c
+    src/RSX/texture_stream/rsx_texture_stream.c
+    src/RSX/present_host/rsx_present_host.c
     src/RSX/draw/rsx_surface_fmt.c
     src/RSX/render/rsx_render_frame.c
     src/RSX/render/rsx_light_present.c
@@ -142,6 +144,8 @@ if(WIN32)
     src/RSX/present/rsx_present_policy.c
     src/RSX/draw/rsx_draw_batch.c
     src/RSX/sw/rsx_sw_render.c
+    src/RSX/texture_stream/rsx_texture_stream.c
+    src/RSX/present_host/rsx_present_host.c
     src/RSX/draw/rsx_surface_fmt.c
     src/RSX/render/rsx_render_frame.c
     src/RSX/render/rsx_light_present.c

@@ -2,7 +2,7 @@
 
 **🌐 Website:** https://ppsx33.xo.je/
 
-**🗓️ Last updated:** 2026-11-03
+**🗓️ Last updated:** 2026-11-30
 
 This map documents the current CMake configuration and the native source layout, including the Qt desktop application and per-game Modify launcher.
 
@@ -43,7 +43,7 @@ This map documents the current CMake configuration and the native source layout,
     │   ├── 📂 stats/
     │   │   ├── host_stats.c              # Host/runtime statistics
     │   │   └── host_stats.h
-    │   ├── assets.cpp                    # Core asset helpers
+    │   ├── assets.cpp                    # cellFs + PSARC virtual open + ps3rt_psarc_* exports
     │   ├── hle_hw_progress.cpp           # Hardware progress helpers
     │   ├── hle_kernel.cpp                # Kernel HLE and syscall implementation
     │   ├── hle_kernel.h
@@ -150,7 +150,9 @@ This map documents the current CMake configuration and the native source layout,
     │   │       ├── rsx_vk_backend.h
     │   │       ├── rsx_vk_command.cpp    # Command-buffer submission
     │   │       ├── rsx_vk_memory.cpp     # Vulkan memory helpers
-    │   │       └── rsx_vk_pipelines.cpp  # Graphics pipeline setup
+    │   │       ├── rsx_vk_pipelines.cpp  # Graphics pipeline setup
+    │   │       ├── rsx_vk_spirv_blit.cpp # SPIR-V fullscreen blit (#)
+    │   │       └── rsx_vk_spirv_blit.h
     │   ├── 📂 dispatch/
     │   │   ├── rsx_dispatch_sink.c       # Decoded-method dispatch sink
     │   │   └── rsx_dispatch_sink.h
@@ -171,6 +173,12 @@ This map documents the current CMake configuration and the native source layout,
     │   │   ├── rsx_present_policy.h
     │   │   ├── rsx_present_queue.c       # Frame presentation queue
     │   │   └── rsx_present_queue.h
+    │   ├── 📂 present_host/              # # Unified GL+VK guest color present
+    │   │   ├── rsx_present_host.c
+    │   │   └── rsx_present_host.h
+    │   ├── 📂 texture_stream/            # # NV4097 tex offset/format stream for SW+backends
+    │   │   ├── rsx_texture_stream.c
+    │   │   └── rsx_texture_stream.h
     │   ├── 📂 render/
     │   │   ├── rsx_light_present.c       # Lightweight presentation path
     │   │   ├── rsx_light_present.h
@@ -180,7 +188,7 @@ This map documents the current CMake configuration and the native source layout,
     │   │   ├── rsx_resolution.c          # Resolution helpers
     │   │   └── rsx_resolution.h
     │   ├── rsx_backend_interface.h       # Shared backend contract
-    │   ├── rsx_device.cpp                # RSX device/register handling
+    │   ├── rsx_device.cpp                # RSX device; wires tex_stream + present_host (#)
     │   ├── rsx_device.h
     │   ├── rsx_exports.c                 # Runtime exports
     │   ├── rsx_fifo.cpp                  # FIFO command processing

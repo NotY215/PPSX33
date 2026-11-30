@@ -21,11 +21,16 @@ Primary goal: **full PS3 → native Windows recompilation** (lift + HLE + RSX ho
 | Software raster (`src/RSX/sw`) | Guest VA0 triangles + tex0 sample → color surface; OpenGL presents frames |
 | OpenGL 4.5 guest present | WGL compatibility + GLSL blit; continuous pump when color_offset set |
 
+| cellFs PSARC virtual-open wiring | Manifest names → entries[1..]; WAD/PS3_BE strip; ps3rt.dll query exports |
+| texture_stream + present_host | Shared tex bind + unified GL/VK color present helpers |
+
 ## In progress
 
 | Item | Notes |
 |------|--------|
 | Title FIFO geometry | Expand multi-attr / indexed draws on top of sw-rast |
+| # tex_stream non-zero binds | Drive NV4097 offsets into SW + both backends |
+| # present_host both backends | GL path live; VK path present when instance OK |
 | Sticky recovery under GOW load | Re-test after full patch set |
 | SPIR-V from guest ucode | Bind ready; compiler path next |
 | Vulkan 1.1 stability | Soft-fallback to OpenGL when CreateInstance dies on older GPUs |

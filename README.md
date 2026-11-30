@@ -84,6 +84,8 @@ PPSX33 is being developed toward full recompilation. These statuses describe imp
 
 - **Default:** Vulkan 1.1 (dynamic `vulkan-1.dll` load; CMake copies DLL into `dist/`).
 - **Secondary:** OpenGL 4.5 (guest present + shader blit live).
+- **# Texture stream / present_host:** shared NV4097 offset tracking and unified GL+VK color present (`src/RSX/texture_stream`, `src/RSX/present_host`).
+- **PSARC virtual open:** cellFs path in `assets.cpp`; query exports on **ps3rt.dll**.
 - **Removed:** Direct3D 11 backend and DX11 dependencies.
 - **Present path:** Dedicated HWND pump thread so the game window stays responsive during boot HLE; PPU thread does not block on `vkQueuePresent`.
 
@@ -103,7 +105,7 @@ HLE and host services written for this project. Public emulator behaviour may be
 | Input | cellPad mapping (XInput/host keys) | 🟡 Partial |
 | Audio | cellAudio host path (waveOut-style) | 🟡 Partial |
 | Video out / GCM | cellVideoOut, cellGcmSys control/FIFO kick | 🟡 Partial |
-| Graphics (RSX) | OpenGL 4.5 guest present live; Vulkan 1.1 init soft-fail on some GPUs; FIFO assist | 🟡 In progress |
+| Graphics (RSX) | OpenGL 4.5 guest present live; Vulkan 1.1 init soft-fail on some GPUs; FIFO assist; **#** texture_stream + present_host | 🟡 In progress |
 | SPU / MFC / SPURS | Interpreter, DMA/tags, job assist | 🟡 Partial |
 | PRX / NID / LV2 | Import stubs, common syscalls | 🟡 Partial |
 | Codecs / media | PNG/JPG helpers; ATRAC/VDEC deep decode | 🔨 Limited / partial |
@@ -161,7 +163,7 @@ PPSX33/
 ├── src/
 │   ├── core/              # ELF loaders, VFS, memory, HLE kernel
 │   ├── processor/PPU|SPU  # Lift, run headers, SPU interpreter
-│   ├── RSX/               # Graphics pipeline + Vulkan 1.1 (OpenGL secondary)
+│   ├── RSX/               # Graphics pipeline + Vulkan 1.1 (OpenGL secondary); texture_stream + present_host (#)
 │   ├── games-stuff/       # Audio + Video subsystems
 │   ├── UI/                # Qt Widgets GUI
 │   └── cli/               # CLI tooling

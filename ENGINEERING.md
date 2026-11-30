@@ -45,10 +45,17 @@ Runtime logs: `GameName-YYYY-MM-DD_HH-MM-SS.txt` under USRDIR / Report tab. Assi
 | Backend | Status |
 |---------|--------|
 | Vulkan 1.1 | Default; true 1.1 instance (`apiVersion` 1.1); soft OpenGL fallback on loader/device failure |
-| OpenGL 4.5 | Secondary; WGL compatibility profile + GLSL texture blit of guest RGBA |
+| OpenGL 4.5 | Secondary; WGL compatibility profile + GLSL texture blit of guest RGBA; present_host path |
+| # Texture stream | Shared offset/format state for SW + both backends |
 
 API chosen in **Modify.exe** (not main UI). Runtime: `ps3rt_set_graphics_backend` (0=Vulkan, 1=OpenGL).
 
 ## Software raster path
 
 `src/RSX/sw/rsx_sw_render.*` fills the guest color surface from FIFO draws (VA0 positions, optional VA1 UVs, tex0 sample). Host backends present that surface every frame. Default quality 560p (720×560) via resolution module.
+
+## Texture stream + host present (#)
+
+- `src/RSX/texture_stream/` — tracks NV4097 texture offsets (strips LOCAL/MAIN bit31); logs early binds.
+- `src/RSX/present_host/` — `rsx_present_host_color_surface(backend, …)` presents guest RGBA via **OpenGL 4.5** or **Vulkan 1.1**.
+- Wired from `rsx_device.cpp` after SW draws. PSARC virtual-open + query APIs live in `assets.cpp` / **ps3rt.dll** (no separate CLI).
