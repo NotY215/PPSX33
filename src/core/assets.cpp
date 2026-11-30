@@ -120,6 +120,18 @@ static bool psarc_entry_match(const std::string& ename, const char* guest, const
         if (!slash) break;
         g = slash + 1;
     }
+    // GOW / many titles: TOC paths start with /WAD/ or WAD/ — try stripped forms
+    const char* en2 = en;
+    if (std::strncmp(en2, "wad/", 4) == 0) en2 += 4;
+    if (gn[0] && (ps3_stricmp(en2, gn) == 0 || path_ends_with_ci(en2, gn) ||
+                  (ln[0] && ps3_stricmp(path_leaf_norm(en2), ln) == 0)))
+        return true;
+    if (std::strncmp(en2, "ps3_be/", 7) == 0) {
+        en2 += 7;
+        if (gn[0] && (ps3_stricmp(en2, gn) == 0 || path_ends_with_ci(en2, gn) ||
+                      (ln[0] && ps3_stricmp(path_leaf_norm(en2), ln) == 0)))
+            return true;
+    }
     return false;
 }
 
@@ -432,19 +444,32 @@ static bool psarc_load_toc(const char* path, PsarcArchive& out) {
                 ++bidx;
             }
 
-            // Split names on NUL
+            // Split names on NUL (and treat newlines as separators).
+            // Entry 0 is the manifest itself — real file names map to entries[1..].
+            std::vector<std::string> name_list;
             size_t start = 0;
-            size_t name_i = 0;
             for (size_t i = 0; i <= filled; ++i) {
-                if (i == filled || names[i] == 0) {
+                if (i == filled || names[i] == 0 || names[i] == '\n' || names[i] == '\r') {
                     if (i > start) {
                         std::string nm((char*)names.data() + start, i - start);
-                        if (name_i < out.entries.size())
-                            out.entries[name_i].name = nm;
-                        ++name_i;
+                        while (!nm.empty() && (nm.back() == ' ' || nm.back() == '\t')) nm.pop_back();
+                        size_t a = 0;
+                        while (a < nm.size() && (nm[a] == ' ' || nm[a] == '\t')) ++a;
+                        if (a) nm = nm.substr(a);
+                        if (!nm.empty()) name_list.push_back(nm);
                     }
                     start = i + 1;
                 }
+            }
+            out.entries[0].name = "(names)";
+            for (size_t ni = 0; ni < name_list.size() && (ni + 1) < out.entries.size(); ++ni)
+                out.entries[ni + 1].name = name_list[ni];
+            static int s_name_log = 0;
+            if (s_name_log < 3) {
+                ps3rt_log("[psarc] manifest names=%zu for %s (sample)\n", name_list.size(), path);
+                for (size_t s = 0; s < name_list.size() && s < 8; ++s)
+                    ps3rt_log("[psarc]   name[%zu]=%s\n", s, name_list[s].c_str());
+                ++s_name_log;
             }
         }
     }
@@ -1121,3 +1146,55 @@ PS3RT_API void ps3rt_assets_boot_scan(void) {
     zlib_load();
     psarc_scan_game_root();
 }
+
+
+// ---- PSARC stream query API (exported from ps3rt.dll, no separate CLI) ----
+// Lets tools or future host code list/find/read without unpacking archives.
+PS3RT_API int ps3rt_psarc_archive_count(void) {
+    std::lock_guard<std::mutex> lk(g_fs_mu);
+    return (int)g_psarcs.size();
+}
+
+PS3RT_API int ps3rt_psarc_entry_count(int archive_index) {
+    std::lock_guard<std::mutex> lk(g_fs_mu);
+    if (archive_index < 0 || archive_index >= (int)g_psarcs.size()) return -1;
+    return (int)g_psarcs[archive_index].entries.size();
+}
+
+PS3RT_API int ps3rt_psarc_find(const char* guest_path, int* out_archive, int* out_entry) {
+    if (!guest_path || !out_archive || !out_entry) return 0;
+    *out_archive = -1;
+    *out_entry = -1;
+    char leaf[512];
+    path_norm_lower(leaf, sizeof(leaf), guest_path);
+    const char* lf = path_leaf_norm(leaf);
+    std::lock_guard<std::mutex> lk(g_fs_mu);
+    for (int ai = 0; ai < (int)g_psarcs.size(); ++ai) {
+        auto& arc = g_psarcs[ai];
+        for (int ei = 0; ei < (int)arc.entries.size(); ++ei) {
+            auto& e = arc.entries[ei];
+            if (e.name.empty() || e.name == "(names)") continue;
+            if (!psarc_entry_match(e.name, guest_path, lf)) continue;
+            *out_archive = ai;
+            *out_entry = ei;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+PS3RT_API int ps3rt_psarc_entry_info(int archive_index, int entry_index,
+                                     char* name_buf, int name_cap,
+                                     unsigned long long* usize) {
+    std::lock_guard<std::mutex> lk(g_fs_mu);
+    if (archive_index < 0 || archive_index >= (int)g_psarcs.size()) return 0;
+    auto& arc = g_psarcs[archive_index];
+    if (entry_index < 0 || entry_index >= (int)arc.entries.size()) return 0;
+    auto& e = arc.entries[entry_index];
+    if (name_buf && name_cap > 0) {
+        std::snprintf(name_buf, (size_t)name_cap, "%s", e.name.c_str());
+    }
+    if (usize) *usize = e.uncompressed;
+    return 1;
+}
+
