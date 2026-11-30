@@ -6,11 +6,15 @@ Primary goal: **full PS3 → native Windows recompilation** (lift + HLE + RSX ho
 
 ## Done (recent)
 
+| Vulkan backend removed | Replaced by DirectX 11 + OpenGL 4.5 only |
+| PSARC manifest data_off fix | Absolute TOC offset + robust name inflate (# verify in log) |
+
+
 | Item | Notes |
 |------|--------|
 | Qt6 host UI | Replaces former C# UI |
 | Unified `ps3rt.dll` | No modular api/rsx/render/resolution split; no `-render` workbench |
-| Vulkan 1.1 present | Clear + guest RGBA staging; 720×576 default |
+| OpenGL 4.5 present | Clear + guest RGBA staging; 720×576 default |
 | GCM flip/label + control GET@+8 | Display buffer → present color |
 | FIFO drain/publish + method classify | Jump/call/return walk |
 | Dispatch sink | Method → surface/viewport/flip → present queue |
@@ -33,7 +37,7 @@ Primary goal: **full PS3 → native Windows recompilation** (lift + HLE + RSX ho
 | # present_host both backends | GL path live; VK path present when instance OK |
 | Sticky recovery under GOW load | Re-test after full patch set |
 | SPIR-V from guest ucode | Bind ready; compiler path next |
-| Vulkan 1.1 stability | Soft-fallback to OpenGL when CreateInstance dies on older GPUs |
+| DirectX 11 present path | Guest RGBA upload + swap chain (#) |
 
 ## Planned
 
@@ -56,7 +60,7 @@ Apply the full post-analysis patch series, then validate end-to-end (host build 
 
 ## Per-game Modify.exe
 
-API (Vulkan 1.1 / OpenGL 4.5), quality (720/560/480), and play unlock are controlled by **Modify.exe** next to the game EXE — not the main UI.
+API (OpenGL/DX11 1.1 / OpenGL 4.5), quality (720/560/480), and play unlock are controlled by **Modify.exe** next to the game EXE — not the main UI.
 
 ## Modify.exe
 Prebuilt Qt6 tool (same Qt as host). Discovers tagged game EXE, edits `keymap.json`, launches with `-nogui -api= -h=`.

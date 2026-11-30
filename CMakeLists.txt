@@ -69,7 +69,6 @@ set(PPSX33_COMMON_INCLUDES
   ${CMAKE_SOURCE_DIR}/src/RSX/render
   ${CMAKE_SOURCE_DIR}/src/RSX/resolution
   ${CMAKE_SOURCE_DIR}/src/core/stats
-  ${CMAKE_SOURCE_DIR}/src/RSX/Backends/Vulkan
   ${CMAKE_SOURCE_DIR}/src/RSX/Backends/OpenGL
   ${CMAKE_SOURCE_DIR}/src/games-stuff/Audio
 )
@@ -89,12 +88,8 @@ if(WIN32)
     src/games-stuff/Audio/audio_device.cpp
     # former modular sources (single DLL)
     src/RSX/resolution/rsx_resolution.c
-    src/RSX/Backends/Vulkan/rsx_vk_backend.cpp
-    src/RSX/Backends/Vulkan/rsx_vk_spirv_blit.cpp
     src/RSX/Backends/OpenGL/rsx_gl_backend.cpp
-    src/RSX/Backends/Vulkan/rsx_vk_memory.cpp
-    src/RSX/Backends/Vulkan/rsx_vk_command.cpp
-    src/RSX/Backends/Vulkan/rsx_vk_pipelines.cpp
+    src/RSX/Backends/DirectX/rsx_dx11_backend.cpp
     src/RSX/present/rsx_present_queue.c
     src/RSX/present/rsx_present_policy.c
     src/RSX/draw/rsx_draw_batch.c
@@ -175,6 +170,7 @@ if(WIN32)
     target_compile_options(ps3rt PRIVATE /bigobj)
   endif()
   target_link_libraries(ps3rt PRIVATE
+    d3d11 dxgi
     user32 gdi32 ole32 uuid windowscodecs winmm xaudio2 psapi
   opengl32
 )
@@ -186,14 +182,7 @@ if(WIN32)
     ARCHIVE_OUTPUT_DIRECTORY_RELEASE ${CMAKE_BINARY_DIR}/dist
     ARCHIVE_OUTPUT_DIRECTORY_DEBUG ${CMAKE_BINARY_DIR}/dist
     WINDOWS_EXPORT_ALL_SYMBOLS ON)
-  add_custom_command(TARGET ps3rt POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}/dist
-    COMMAND ${CMAKE_COMMAND}
-      -DPS3_DIST=${CMAKE_BINARY_DIR}/dist
-      -P ${CMAKE_SOURCE_DIR}/cmake/CopyVulkanRuntime.cmake
-    COMMENT "dist/: ps3rt.dll + vulkan-1.dll"
-  )
-endif()
+  endif()
 
 # Headers for generated game sources
 set(PS3RT_DIST_HEADERS
@@ -244,15 +233,14 @@ endif()
 
 message(STATUS "Layout: src/core, src/processor, src/RSX, src/games-stuff, src/ui_qt")
 message(STATUS "Output: ${CMAKE_BINARY_DIR}/dist")
-message(STATUS "Layout: dist/ps3rt.dll + dist/vulkan-1.dll next to EXE; dist/runtime/ = headers only")
+message(STATUS "Layout: dist/ps3rt.dll next to EXE; dist/runtime/ = headers only")
 
 # ---- PPSX33 Qt6 desktop UI (replaces former C# WinForms UI) ----
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
-# Vulkan used via dynamic load in api.dll — headers not required at configure time.
-set(CMAKE_DISABLE_FIND_PACKAGE_WrapVulkanHeaders ON)
+# Graphics: OpenGL 4.5 + DirectX 11 (Vulkan removed).
 set(PPSX33_ICON_ICO "${CMAKE_SOURCE_DIR}/assets/ppsx33-logo.ico")
 set(PPSX33_ICON_PNG "${CMAKE_SOURCE_DIR}/assets/ppsx33-logo.png")
 set(PPSX33_RC "${CMAKE_BINARY_DIR}/ppsx33_app_icon.rc")

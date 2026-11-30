@@ -369,8 +369,16 @@ static bool psarc_load_toc(const char* path, PsarcArchive& out) {
         std::fclose(f); return false;
     }
 
-    std::vector<uint8_t> toc(toc_len);
-    if (std::fread(toc.data(), 1, toc_len, f) != toc_len) { std::fclose(f); return false; }
+    // hdr+12 is absolute data offset; TOC lives in [32, data_off)
+    uint32_t data_off = toc_len;
+    if (data_off < 32) { std::fclose(f); return false; }
+    size_t toc_payload = (size_t)data_off - 32u;
+    std::vector<uint8_t> toc(toc_payload);
+    if (toc_payload && std::fread(toc.data(), 1, toc_payload, f) != toc_payload) {
+        std::fclose(f); return false;
+    }
+    out.data_start = data_off;
+    out.toc_size = data_off;
 
     // Parse entries (30-byte): md5[16] + blockIndex(u32) + usize(u40) + offset(u40)
     out.entries.clear();
@@ -405,9 +413,6 @@ static bool psarc_load_toc(const char* path, PsarcArchive& out) {
         }
     }
 
-    // Data starts after 32-byte header + toc_len (aligned sometimes)
-    out.data_start = 32ull + (uint64_t)toc_len;
-
     // Filename list is entry 0 — decompress its blocks into a string table
     if (!out.entries.empty()) {
         auto& names_ent = out.entries[0];
@@ -418,30 +423,54 @@ static bool psarc_load_toc(const char* path, PsarcArchive& out) {
             uint64_t filled = 0;
             uint32_t bidx = names_ent.block_index;
             uint64_t file_pos = names_ent.file_offset ? names_ent.file_offset : out.data_start;
-            // If file_offset looks like absolute, use it; else data_start + cumulative
-            if (file_pos < out.data_start) file_pos = out.data_start + file_pos;
+            if (file_pos < 32) file_pos = out.data_start;
 
-            while (filled < total_u && bidx < out.block_zsize.size()) {
-                uint32_t zsz = out.block_zsize[bidx];
-                if (zsz == 0) zsz = out.block_size;
+            while (filled < total_u) {
+                size_t want = (size_t)std::min<uint64_t>(out.block_size, total_u - filled);
+                uint32_t zsz = out.block_size;
+                bool stored = true;
+                if (bidx < out.block_zsize.size()) {
+                    uint32_t z = out.block_zsize[bidx];
+                    if (z == 0) {
+                        stored = true;
+                        zsz = (uint32_t)want; /* full uncompressed block */
+                    } else {
+                        stored = false;
+                        zsz = z;
+                    }
+                }
                 std::vector<uint8_t> zbuf(zsz);
                 if (std::fseek(f, (long)file_pos, SEEK_SET) != 0) break;
                 size_t got = std::fread(zbuf.data(), 1, zsz, f);
                 if (got == 0) break;
                 file_pos += got;
 
-                size_t want = (size_t)std::min<uint64_t>(out.block_size, total_u - filled);
                 size_t produced = 0;
-                if (got == want || !out.zlib) {
+                if (stored || !out.zlib || got == want) {
                     size_t n = got < want ? got : want;
                     std::memcpy(names.data() + filled, zbuf.data(), n);
                     produced = n;
                 } else {
-                    zlib_inflate_block(zbuf.data(), got, names.data() + filled, want, &produced);
+                    if (!zlib_inflate_block(zbuf.data(), got, names.data() + filled, want, &produced) || produced == 0) {
+                        /* fall back: treat as stored */
+                        size_t n = got < want ? got : want;
+                        std::memcpy(names.data() + filled, zbuf.data(), n);
+                        produced = n;
+                    }
                 }
                 if (produced == 0) break;
                 filled += produced;
                 ++bidx;
+            }
+            if (filled == 0) {
+                static int s_man_fail = 0;
+                if (s_man_fail < 4) {
+                    ps3rt_log("[psarc] manifest decompress failed path=%s usize=%llu off=0x%llx blocks=%zu\n",
+                              path, (unsigned long long)total_u,
+                              (unsigned long long)(names_ent.file_offset ? names_ent.file_offset : out.data_start),
+                              out.block_zsize.size());
+                    ++s_man_fail;
+                }
             }
 
             // Split names on NUL (and treat newlines as separators).

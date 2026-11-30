@@ -10,9 +10,6 @@
 static void checkHostGraphics(QWidget* parent) {
     QStringList miss;
 #if defined(_WIN32)
-    HMODULE vk = LoadLibraryA("vulkan-1.dll");
-    if (!vk) miss << "Vulkan 1.1 loader (vulkan-1.dll)";
-    else FreeLibrary(vk);
     HMODULE gl = LoadLibraryA("opengl32.dll");
     if (!gl) miss << "OpenGL (opengl32.dll)";
     else {

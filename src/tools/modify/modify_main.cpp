@@ -105,7 +105,7 @@ private:
         auto* gpage = new QWidget;
         auto* gl = new QFormLayout(gpage);
         m_api = new QComboBox(gpage);
-        m_api->addItem("Vulkan 1.1", "vulkan");
+        m_api->addItem("DirectX 11", "dx11");
         m_api->addItem("OpenGL 4.5", "opengl");
         gl->addRow("Present API", m_api);
         tabs->addTab(gpage, "Graphics");
@@ -221,7 +221,7 @@ private:
         saveKeymap();
         QStringList args;
         args << "-nogui";
-        args << (m_api->currentData().toString() == "opengl" ? "-api=opengl" : "-api=vulkan");
+        args << (m_api->currentData().toString() == "dx11" ? "-api=dx11" : "-api=opengl");
         args << QString("-h=%1").arg(m_res->currentData().toInt());
         const QString exe = m_dir + "/" + m_gameExe;
         log("Launch " + exe + " " + args.join(' '));

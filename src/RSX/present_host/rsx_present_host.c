@@ -1,13 +1,11 @@
 #include "rsx_present_host.h"
-#include <stddef.h>
 
-/* Declarations from backend headers (linked in ps3rt). */
 int rsx_gl_ready(void);
 int rsx_gl_present_guest_rgba(const void* pixels, uint32_t w, uint32_t h, uint32_t pitch_bytes);
 int rsx_gl_present_clear(float r, float g, float b, float a);
-int rsx_vk_ready(void);
-int rsx_vk_present_guest_rgba(const void* pixels, uint32_t w, uint32_t h, uint32_t pitch_bytes);
-int rsx_vk_present_clear(float r, float g, float b, float a);
+int rsx_dx11_ready(void);
+int rsx_dx11_present_guest_rgba(const void* pixels, uint32_t w, uint32_t h, uint32_t pitch_bytes);
+int rsx_dx11_present_clear(float r, float g, float b, float a);
 
 extern void ps3rt_log(const char* fmt, ...);
 
@@ -15,20 +13,20 @@ int rsx_present_host_guest_rgba(int backend, const void* pixels,
                                 uint32_t w, uint32_t h, uint32_t pitch_bytes) {
     if (!pixels || !w || !h) return 0;
     if (backend == 1) {
-        if (!rsx_gl_ready()) return 0;
-        return rsx_gl_present_guest_rgba(pixels, w, h, pitch_bytes) ? 1 : 0;
+        if (!rsx_dx11_ready()) return 0;
+        return rsx_dx11_present_guest_rgba(pixels, w, h, pitch_bytes) ? 1 : 0;
     }
-    if (!rsx_vk_ready()) return 0;
-    return rsx_vk_present_guest_rgba(pixels, w, h, pitch_bytes) ? 1 : 0;
+    if (!rsx_gl_ready()) return 0;
+    return rsx_gl_present_guest_rgba(pixels, w, h, pitch_bytes) ? 1 : 0;
 }
 
 int rsx_present_host_clear(int backend, float r, float g, float b, float a) {
     if (backend == 1) {
-        if (!rsx_gl_ready()) return 0;
-        return rsx_gl_present_clear(r, g, b, a) ? 1 : 0;
+        if (!rsx_dx11_ready()) return 0;
+        return rsx_dx11_present_clear(r, g, b, a) ? 1 : 0;
     }
-    if (!rsx_vk_ready()) return 0;
-    return rsx_vk_present_clear(r, g, b, a) ? 1 : 0;
+    if (!rsx_gl_ready()) return 0;
+    return rsx_gl_present_clear(r, g, b, a) ? 1 : 0;
 }
 
 int rsx_present_host_color_surface(int backend, const uint8_t* mem, size_t mem_size,

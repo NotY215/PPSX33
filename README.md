@@ -26,7 +26,7 @@
 <p align="center">
   <a href="https://ppsx33.xo.je/"><img alt="Website" src="https://img.shields.io/badge/website-ppsx33.xo.je-00B4D8?style=for-the-badge"></a>
   <img alt="Platform: Windows x64" src="https://img.shields.io/badge/platform-Windows%20x64-0078D4?style=for-the-badge">
-  <img alt="Graphics: Vulkan 1.1 (default) · OpenGL secondary" src="https://img.shields.io/badge/graphics-Vulkan%201.1-AC162C?style=for-the-badge">
+  <img alt="Graphics: OpenGL 4.5 · DirectX 11" src="https://img.shields.io/badge/graphics-OpenGL%204.5%20%7C%20DX11-AC162C?style=for-the-badge">
   <img alt="Goal: Full Recompilation" src="https://img.shields.io/badge/goal-full%20recompilation-6A5ACD?style=for-the-badge">
 </p>
 
@@ -38,7 +38,7 @@
 
 ## Host tools
 
-Desktop UI: **C++ / Qt 6 Widgets**. Graphics: **Vulkan 1.1** default; **OpenGL** selectable (working-phase notice in UI). (`PPSX33.exe`, **1.1.0-Alpha**). Runtime: unified **`ps3rt.dll`** under `build/dist/` (plus `ps3core.dll`, `vulkan-1.dll`).
+Desktop UI: **C++ / Qt 6 Widgets**. Graphics: **OpenGL 4.5** default; **DirectX 11** selectable (working-phase notice in UI). (`PPSX33.exe`, **1.1.0-Alpha**). Runtime: unified **`ps3rt.dll`** under `build/dist/` (plus `ps3core.dll`, `d3d11 (system)`).
 
 ## ✨ What PPSX33 is building
 
@@ -73,8 +73,8 @@ PPSX33 is being developed toward full recompilation. These statuses describe imp
 | 🧰 GUI, project flow and build orchestration | 🟡 **Partial / evolving** | Windows GUI and native build pipeline; title-specific failures remain possible |
 | 📦 ELF loading and PPU lifting | 🟡 **Partial** | Supported code can be lifted; translation coverage is not semantic correctness |
 | 🧠 PPU runtime and control flow | 🟡 **In progress** | Guest context and execution paths exist; unsupported or inaccurate paths can break execution |
-| 🪟 Vulkan 1.1 host window and presentation | 🟢 **Implemented baseline** | Async HWND pump + swapchain clear + guest RGBA upload |
-| 🧱 RSX/GCM command processing | 🟡 **In progress** | FIFO decode and Vulkan present; assist draws proven; title-authored GCM and shaders still incomplete |
+| 🪟 OpenGL 4.5 / DirectX 11 host presentation | 🟢 **Implemented baseline** | Async HWND pump + swapchain clear + guest RGBA upload |
+| 🧱 RSX/GCM command processing | 🟡 **In progress** | FIFO decode and OpenGL/DX11 present; assist draws proven; title-authored GCM and shaders still incomplete |
 | 🧩 LV2, PRX and NID services | 🟡 **Partial** | Static-style stub binds (LR/PC→NID); runtime recovery fallback; coverage still incomplete |
 | ⚡ SPU, MFC/DMA and SPURS | 🟡 **Partial** | Assist/runtime paths exist; full instruction and scheduling behaviour is not complete |
 | 🔊 Audio, 🎮 input and 💾 save services | 🟡 **Partial** | Basic host paths exist; title-level behaviour still needs verification |
@@ -82,7 +82,7 @@ PPSX33 is being developed toward full recompilation. These statuses describe imp
 
 ### Host graphics (current)
 
-- **Default:** Vulkan 1.1 (dynamic `vulkan-1.dll` load; CMake copies DLL into `dist/`).
+- **Default:** OpenGL 4.5 (dynamic `d3d11 (system)` load; CMake copies DLL into `dist/`).
 - **Secondary:** OpenGL 4.5 (guest present + shader blit live).
 - **# Texture stream / present_host:** shared NV4097 offset tracking and unified GL+VK color present (`src/RSX/texture_stream`, `src/RSX/present_host`).
 - **PSARC virtual open:** cellFs path in `assets.cpp`; query exports on **ps3rt.dll**.
@@ -105,7 +105,7 @@ HLE and host services written for this project. Public emulator behaviour may be
 | Input | cellPad mapping (XInput/host keys) | 🟡 Partial |
 | Audio | cellAudio host path (waveOut-style) | 🟡 Partial |
 | Video out / GCM | cellVideoOut, cellGcmSys control/FIFO kick | 🟡 Partial |
-| Graphics (RSX) | OpenGL 4.5 guest present live; Vulkan 1.1 init soft-fail on some GPUs; FIFO assist; **#** texture_stream + present_host | 🟡 In progress |
+| Graphics (RSX) | OpenGL 4.5 guest present live; OpenGL 4.5 init soft-fail on some GPUs; FIFO assist; **#** texture_stream + present_host | 🟡 In progress |
 | SPU / MFC / SPURS | Interpreter, DMA/tags, job assist | 🟡 Partial |
 | PRX / NID / LV2 | Import stubs, common syscalls | 🟡 Partial |
 | Codecs / media | PNG/JPG helpers; ATRAC/VDEC deep decode | 🔨 Limited / partial |
@@ -136,7 +136,7 @@ flowchart LR
   ELF[Decrypted ELF] --> Lift[PPU lift]
   Lift --> Build[MSVC game EXE]
   Build --> RT[ps3rt runtime]
-  RT --> VK[Vulkan 1.1 present]
+  RT --> VK[OpenGL 4.5 present]
 ```
 
 ## 🧩 Why this is difficult
@@ -163,7 +163,7 @@ PPSX33/
 ├── src/
 │   ├── core/              # ELF loaders, VFS, memory, HLE kernel
 │   ├── processor/PPU|SPU  # Lift, run headers, SPU interpreter
-│   ├── RSX/               # Graphics pipeline + Vulkan 1.1 (OpenGL secondary); texture_stream + present_host (#)
+│   ├── RSX/               # Graphics pipeline + OpenGL 4.5 (OpenGL secondary); texture_stream + present_host (#)
 │   ├── games-stuff/       # Audio + Video subsystems
 │   ├── UI/                # Qt Widgets GUI
 │   └── cli/               # CLI tooling
@@ -175,10 +175,10 @@ PPSX33/
 
 Runtime **sources** live under `src/` (no top-level `runtime/` tree).
 Built artefacts in `build/dist/`:
-- **`PPSX33.exe`**, **`ps3rt.dll`**, **`api.dll`**, **`rsx.dll`**, **`render.dll`**, **`resolution.dll`**, **`vulkan-1.dll`** — under `build/dist/` (copy into the game USRDIR next to EBOOT)
+- **`PPSX33.exe`**, **`ps3rt.dll`**, **`api.dll`**, **`rsx.dll`**, **`render.dll`**, **`resolution.dll`**, **`d3d11 (system)`** — under `build/dist/` (copy into the game USRDIR next to EBOOT)
 - **`dist/runtime/`** — headers only for game link (no DLL/LIB duplicate)
 
-Generated projects may contain a game executable, runtime DLLs (`ps3rt`, `api`, `rsx`, `render`, `resolution`), `vulkan-1.dll`, guest image data, controller mapping and logs. Exact output depends on the project and build path.
+Generated projects may contain a game executable, runtime DLLs (`ps3rt`, `api`, `rsx`, `render`, `resolution`), `d3d11 (system)`, guest image data, controller mapping and logs. Exact output depends on the project and build path.
 
 ## 🖥️ Game runtime requirements
 
@@ -188,8 +188,8 @@ The following requirements apply to **running a recompiled game** (the generated
 
 | API | Version | Role |
 | --- | --- | --- |
-| **Vulkan** | **1.1** | Default host renderer. `vulkan-1.dll` must be beside the generated game executable. |
-| **OpenGL** | **4.5** | Secondary core-profile path. Feature parity with Vulkan is in progress. |
+| **DirectX11** | **1.1** | Default host renderer. `d3d11 (system)` must be beside the generated game executable. |
+| **OpenGL** | **4.5** | Secondary core-profile path. Feature parity with DirectX11 is in progress. |
 | Direct3D 11 | — | **Not supported.** The D3D11 runtime and dependencies have been removed. |
 
 ### Minimum requirements
@@ -199,8 +199,8 @@ These are the current minimums for opening the game window and clearing/presenti
 | Component | Requirement |
 | --- | --- |
 | Operating system | 64-bit Windows 10 or later |
-| GPU | A driver exposing **Vulkan 1.1** or **OpenGL 4.5** |
-| Vulkan loader | `vulkan-1.dll` beside the generated game executable when using Vulkan |
+| GPU | A driver exposing **OpenGL 4.5** or **OpenGL 4.5** |
+| DirectX11 loader | `d3d11 (system)` beside the generated game executable when using DirectX11 |
 | Display output | Fixed **720×560 (560p)** host present for the current path |
 | Monitor | A physical display of **720×576** or higher is recommended |
 | VRAM | Enough for a 560p swapchain and staging buffers; typically **1 GB or more usable** |
@@ -211,7 +211,7 @@ These are the current minimums for opening the game window and clearing/presenti
 
 | Component | Recommendation |
 | --- | --- |
-| GPU | Discrete GPU with current vendor drivers and Vulkan 1.1 support |
+| GPU | Discrete GPU with current vendor drivers and OpenGL 4.5 support |
 | VRAM | **2 GB or more** |
 | System memory | **8 GB or more** for guest and host buffers |
 | Storage | SSD for game data and logs |
@@ -314,13 +314,13 @@ See [LICENSE](LICENSE) for the project's license. Third-party components, header
 
 
 ## Per-game Modify.exe
-API (Vulkan 1.1 / OpenGL 4.5), quality (720/560/480), and play unlock are controlled by **Modify.exe** next to the game EXE — not the main UI.
+API (OpenGL 4.5 / OpenGL 4.5), quality (720/560/480), and play unlock are controlled by **Modify.exe** next to the game EXE — not the main UI.
 
 
 ### Game package workflow
 1. **Build Project** — produces game EXE + unlock token
 2. **Port** — emits `Modify.exe` + `ppsx33_launch.json` bound to that game
-3. **Copy to Game Folder** — ships EXE, Modify, `ps3rt.dll`, `vulkan-1.dll`, `guest_image.bin`, keymap
+3. **Copy to Game Folder** — ships EXE, Modify, `ps3rt.dll`, `d3d11 (system)`, `guest_image.bin`, keymap
 4. Launch game EXE → opens **Modify** (API / quality / controller) → **PLAY**
 
 

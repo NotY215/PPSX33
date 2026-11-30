@@ -192,8 +192,8 @@ void MainWindow::buildUi() {
         "<h2 style='color:#00e5ff'>Roadmap</h2>"
         "<ul>"
         "<li>Qt 6 host UI + AppData settings</li>"
-        "<li>Unified runtime: ps3rt.dll (+ vulkan-1.dll)</li>"
-        "<li>Vulkan 1.1 present + FIFO drain path</li>"
+        "<li>Unified runtime: ps3rt.dll (OpenGL 4.5 + DirectX 11)</li>"
+        "<li>OpenGL 4.5 / DirectX 11 present + FIFO drain path</li>"
         "<li>HLE progress + import recovery</li>"
         "<li>Title-driven GCM streams</li>"
         "</ul></div>"));
@@ -267,8 +267,8 @@ void MainWindow::loadRequirementsHtml() {
         "<p>Applies to <b>running</b> a generated title EXE — not to building the recompiler UI.</p>"
         "<ul>"
         "<li><b>OS:</b> Windows x64</li>"
-        "<li><b>Graphics:</b> Vulkan 1.1 capable GPU and driver</li>"
-        "<li><b>OpenGL 4.5:</b> both Vulkan 1.1 and OpenGL 4.5 built; choose in Modify.exe</li>"
+        "<li><b>Graphics:</b> GPU with OpenGL 4.5 or DirectX 11</li>"
+        "<li><b>OpenGL 4.5:</b> OpenGL 4.5 and DirectX 11 built; choose in Modify.exe</li>"
         "<li><b>Present:</b> light host path (720×576 class)</li>"
         "<li><b>Audio:</b> XAudio2-capable host</li>"
         "</ul>"
@@ -377,7 +377,7 @@ void MainWindow::refreshButtons() {
 }
 
 void MainWindow::onGfxChanged(int) {
-    Settings::instance().setGraphicsBackend(QStringLiteral("Vulkan")); /* dual-API in game Modify.exe */
+    Settings::instance().setGraphicsBackend(QStringLiteral("OpenGL")); /* dual-API in game Modify.exe */
     Settings::instance().save();
 }
 
@@ -490,7 +490,7 @@ void MainWindow::onCopy() {
     appendLog(QStringLiteral("[ui] deploy target USRDIR=%1").arg(dest));
 
     QString dist = QCoreApplication::applicationDirPath();
-    for (const char* d : {"ps3rt.dll","vulkan-1.dll","ps3core.dll"}) {
+    for (const char* d : {"ps3rt.dll","ps3core.dll"}) {
         QString src = QDir(dist).filePath(QString::fromUtf8(d));
         if (QFile::exists(src)) {
             QString to = QDir(dest).filePath(QString::fromUtf8(d));
@@ -542,7 +542,7 @@ void MainWindow::onConsoleSubmit() {
         m_console->clear();
     } else if (c == QStringLiteral("status")) {
         appendLog(QStringLiteral("API=%1 threads=%2 project=%3")
-            .arg(QStringLiteral("Vulkan+OpenGL (Modify.exe)"))
+            .arg(QStringLiteral("OpenGL+DirectX11 (Modify.exe)"))
             .arg(m_threads ? m_threads->currentText() : QString())
             .arg(m_projectDir.isEmpty() ? QStringLiteral("(none)") : m_projectDir));
     } else if (c == QStringLiteral("stop")) {

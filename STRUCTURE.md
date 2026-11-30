@@ -2,7 +2,7 @@
 
 **🌐 Website:** https://ppsx33.xo.je/
 
-**🗓️ Last updated:** 2026-11-30
+**🗓️ Last updated:** 2026-11-30 (OpenGL + DirectX11; Vulkan removed)
 
 This map documents the current CMake configuration and the native source layout, including the Qt desktop application and per-game Modify launcher.
 
@@ -145,14 +145,9 @@ This map documents the current CMake configuration and the native source layout,
     │   │   │   ├── rsx_gl_shaders.cpp    # GLSL shader helpers
     │   │   │   ├── rsx_gl_state.cpp      # OpenGL state handling
     │   │   │   └── rsx_gl_vao.cpp        # Vertex-array/buffer binding
-    │   │   └── 📂 Vulkan/
-    │   │       ├── rsx_vk_backend.cpp    # Vulkan backend/device setup
-    │   │       ├── rsx_vk_backend.h
-    │   │       ├── rsx_vk_command.cpp    # Command-buffer submission
-    │   │       ├── rsx_vk_memory.cpp     # Vulkan memory helpers
-    │   │       ├── rsx_vk_pipelines.cpp  # Graphics pipeline setup
-    │   │       ├── rsx_vk_spirv_blit.cpp # SPIR-V fullscreen blit (#)
-    │   │       └── rsx_vk_spirv_blit.h
+    │   │   └── 📂 DirectX/
+    │   │       ├── rsx_dx11_backend.cpp  # DirectX 11 device + present (#)
+    │   │       └── rsx_dx11_backend.h
     │   ├── 📂 dispatch/
     │   │   ├── rsx_dispatch_sink.c       # Decoded-method dispatch sink
     │   │   └── rsx_dispatch_sink.h

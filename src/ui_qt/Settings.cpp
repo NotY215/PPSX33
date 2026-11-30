@@ -64,7 +64,7 @@ void Settings::load() {
     if (!doc.isObject()) return;
     const QJsonObject o = doc.object();
     m_gfx = o.value(QStringLiteral("GraphicsBackend")).toString(m_gfx);
-    if (m_gfx.isEmpty()) m_gfx = QStringLiteral("Vulkan");
+    if (m_gfx.isEmpty()) m_gfx = QStringLiteral("OpenGL");
     m_threads = o.value(QStringLiteral("PpuThreads")).toInt(m_threads);
     if (m_threads < 1) m_threads = qMax(1, QThread::idealThreadCount());
     m_lastElf = o.value(QStringLiteral("LastElfPath")).toString();

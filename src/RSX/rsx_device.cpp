@@ -1,4 +1,4 @@
-// WORK: RSX/libgcm host path — Vulkan 1.1 default, OpenGL 4.5 secondary. DX11 removed.
+// WORK: RSX/libgcm host path — DirectX 11 default, OpenGL 4.5 secondary. DX11 removed.
 #include "rsx_device.h"
 #include "rsx_fifo.h"
 #include "rsx_method_table.h"
@@ -31,7 +31,7 @@ static void rsx_force_host_res(uint32_t* w, uint32_t* h) {
 #include "rsx_texture.h"
 #include "rsx_shader_compiler.h"
 #include "rsx_shader_decoder.h"
-#include "Backends/Vulkan/rsx_vk_backend.h"
+#include "Backends/DirectX/rsx_dx11_backend.h"
 #include "Backends/OpenGL/rsx_gl_backend.h"
 #include <cstdint>
 #include <cstddef>
@@ -64,7 +64,7 @@ PS3RT_API void ps3rt_force_exit(void);
 PS3RT_API void ps3rt_audio_tick(void);
 PS3RT_API void ps3rt_request_exit(void);
 
-static int g_backend = 0; /* 0=Vulkan1.1 1=OpenGL */
+static int g_backend = 0; /* 0=DirectX111.1 1=OpenGL */
 
 struct RsxState {
     uint32_t width = 720, height = 576;
@@ -86,7 +86,7 @@ static RsxState g_rsx;
 static uint32_t g_inject_color_offset = 0;
 static std::mutex g_rsx_mu;
 static HWND g_hwnd = nullptr;
-static int g_gfx_api = 0; /* 0=Vulkan1.1 1=OpenGL */
+static int g_gfx_api = 0; /* 0=OpenGL 4.5  1=DirectX 11 */
 static rsx_tex_stream g_tex_stream;
 static int g_draw_count = 0;
 static uint32_t g_va_offset[8] = {};
@@ -179,7 +179,7 @@ static void rsx_host_sw_draw(uint8_t* mem, uint32_t arg) {
         }
     }
     rsx_sw_draw_arrays(&g_sw, mem, ps3rt_guest_mem_size(), arg, (int)g_rsx.draws);
-    /* Present color surface on active backend (OpenGL or Vulkan) */
+    /* Present color surface on active backend (OpenGL or DirectX11) */
     if (g_rsx.color_offset && mem) {
         uint32_t pitchb = g_rsx.color_pitch ? g_rsx.color_pitch : (w * 4u);
         if (rsx_present_host_color_surface(g_gfx_api, mem, ps3rt_guest_mem_size(),
@@ -196,7 +196,7 @@ static void rsx_surface_bind_color(uint32_t offset, uint32_t pitch, uint32_t w, 
     if (h) g_rsx.height = h;
     ppsx33::rsx::rsx_framebuffer_bind_color(offset, pitch, w, h, 0);
     /* Kick OpenGL present of this surface so frames appear without waiting for flip races */
-    if (g_gfx_api == 1 && rsx_gl_ready()) {
+    if (g_gfx_api == 0 && rsx_gl_ready()) {
         uint8_t* mem = ps3rt_guest_mem_ptr();
         size_t msz = ps3rt_guest_mem_size();
         uint32_t pw = w ? w : 720, ph = h ? h : 560;
@@ -225,8 +225,8 @@ static LRESULT CALLBACK RsxWndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
     }
     if (m == WM_PAINT) {
         PAINTSTRUCT ps; BeginPaint(h, &ps); EndPaint(h, &ps);
-        if (g_gfx_api == 0 && rsx_vk_ready())
-            rsx_vk_present_clear(0.03f, 0.06f, 0.12f, 1.0f);
+        if (g_gfx_api == 1 && rsx_dx11_ready())
+            rsx_dx11_present_clear(0.03f, 0.06f, 0.12f, 1.0f);
         else {
             HDC hdc = GetDC(h);
             if (hdc) {
@@ -399,10 +399,13 @@ static void rsx_probe_api_preference() {
     {
 #if defined(_WIN32)
         const char* cl = GetCommandLineA();
-        if (cl && (std::strstr(cl, "-api=opengl") || std::strstr(cl, "-api=OpenGL")))
+        if (cl && (std::strstr(cl, "-api=dx11") || std::strstr(cl, "-api=DirectX") ||
+                   std::strstr(cl, "-api=d3d11") || std::strstr(cl, "-api=DX11")))
             g_backend = 1;
-        else if (cl && (std::strstr(cl, "-api=vulkan") || std::strstr(cl, "-api=Vulkan")))
+        else if (cl && (std::strstr(cl, "-api=opengl") || std::strstr(cl, "-api=OpenGL")))
             g_backend = 0;
+        else
+            g_backend = 0; /* default OpenGL */
 #endif
     }
     {
@@ -426,10 +429,10 @@ static void rsx_probe_api_preference() {
     }
     if (g_backend == 1) g_gfx_api = 1;
     else { g_gfx_api = 0; g_backend = 0; }
-    if (g_gfx_api == 0)
-        ps3rt_log("[rsx] XXII-L API preference: Vulkan 1.1 (OpenGL 4.5 secondary; DX11 removed)\n");
+    if (g_gfx_api == 1)
+        ps3rt_log("[rsx] XXII-L API preference: DirectX 11 (OpenGL 4.5 secondary)\n");
     else
-        ps3rt_log("[rsx] XXII-L API preference: OpenGL (Vulkan secondary)\n");
+        ps3rt_log("[rsx] XXII-L API preference: OpenGL 4.5 (DirectX 11 secondary)\n");
 }
 
 static void rsx_host_present_soft();
@@ -455,7 +458,7 @@ static DWORD WINAPI rsx_pump_thread_main(void*) {
                 TranslateMessage(&msg);
                 DispatchMessageA(&msg);
             }
-            if (g_gfx_api == 0 && rsx_vk_ready()) {
+            if (g_gfx_api == 1 && rsx_dx11_ready()) {
                 rsx_present_req req{};
                 if (rsx_present_queue_pop(&req) && req.flags == 2 && req.color_offset) {
                     uint32_t w = 720, h = 576; rsx_res_get(&w, &h);
@@ -465,9 +468,9 @@ static DWORD WINAPI rsx_pump_thread_main(void*) {
                     size_t msz = ps3rt_guest_mem_size();
                     size_t need = (size_t)req.color_offset + (size_t)pitch * (size_t)h;
                     if (mem && req.color_offset < msz && need <= msz && need > 0)
-                        rsx_vk_present_guest_rgba(mem + req.color_offset, w, h, pitch);
+                        rsx_dx11_present_guest_rgba(mem + req.color_offset, w, h, pitch);
                     else
-                        rsx_vk_present_clear(0.03f, 0.06f, 0.12f, 1.0f);
+                        rsx_dx11_present_clear(0.03f, 0.06f, 0.12f, 1.0f);
                 } else if (rsx_light_present_allow()) {
                     // Visible diagnostic pulse so user sees host present is alive
                     static int pulse = 0;
@@ -476,7 +479,7 @@ static DWORD WINAPI rsx_pump_thread_main(void*) {
                     float g = 0.04f + 0.10f * (1.0f - phase);
                     float b = 0.10f + 0.15f * phase;
                     __try {
-                        if (rsx_vk_present_clear(r, g, b, 1.0f)) {
+                        if (rsx_dx11_present_clear(r, g, b, 1.0f)) {
                             rsx_light_present_note();
                             host_stats_note_present();
                             if ((pulse & 15) == 1)
@@ -487,7 +490,7 @@ static DWORD WINAPI rsx_pump_thread_main(void*) {
                     }
                 }
                 (void)tick;
-            } else if (g_gfx_api == 1 && rsx_gl_ready()) {
+            } else if (g_gfx_api == 0 && rsx_gl_ready()) {
                 rsx_present_req req{};
                 int did = 0;
                 if (rsx_present_queue_pop(&req) && req.flags == 2 && req.color_offset) {
@@ -564,55 +567,26 @@ static void rsx_host_init(uint32_t w, uint32_t h) {
     ShowWindow(g_hwnd, SW_SHOW);
     UpdateWindow(g_hwnd);
     ps3rt_log("[rsx] XX-O window title=\"%s\"\n", title);
-    /* Init Vulkan BEFORE HWND pump — pump must not present until ready (race fixed). */
-    if (g_gfx_api == 0) {
-        ps3rt_log("[rsx] Vulkan init begin hwnd=%p %ux%u (true 1.1)\n",
+    /* Init selected backend (0=OpenGL, 1=DX11). */
+    if (g_gfx_api == 1) {
+        ps3rt_log("[rsx] DirectX11 init begin hwnd=%p %ux%u\n",
             (void*)g_hwnd, (unsigned)g_rsx.width, (unsigned)g_rsx.height);
-        int vk_ok = 0;
-#if defined(_WIN32)
-        /* Probe loader in isolation — full init has been hard-faulting on some GPUs before enter log */
-        {
-            HMODULE probe = nullptr;
-            __try {
-                probe = LoadLibraryA("vulkan-1.dll");
-            } __except(EXCEPTION_EXECUTE_HANDLER) {
-                ps3rt_log("[rsx] Vulkan: LoadLibrary SEH 0x%08X — skip Vulkan\n",
-                    (unsigned)GetExceptionCode());
-                probe = nullptr;
-            }
-            if (!probe) {
-                ps3rt_log("[rsx] Vulkan: vulkan-1.dll not loadable next to EXE — OpenGL path\n");
-            } else {
-                FreeLibrary(probe);
-                ps3rt_log("[rsx] Vulkan: vulkan-1.dll probe OK — CreateInstance 1.1...\n");
-                __try {
-                    vk_ok = rsx_vk_init((void*)g_hwnd, g_rsx.width, g_rsx.height);
-                    ps3rt_log("[rsx] Vulkan init returned %d\n", vk_ok);
-                } __except(EXCEPTION_EXECUTE_HANDLER) {
-                    ps3rt_log("[rsx] Vulkan init SEH exception code=0x%08X — OpenGL fallback\n",
-                        (unsigned)GetExceptionCode());
-                    vk_ok = 0;
-                }
-            }
-        }
-#else
-        vk_ok = rsx_vk_init((void*)g_hwnd, g_rsx.width, g_rsx.height);
-#endif
-        if (vk_ok) {
-            ps3rt_log("[rsx] host present ready %ux%u (Vulkan 1.1)\n",
+        int dx_ok = rsx_dx11_init((void*)g_hwnd, g_rsx.width, g_rsx.height);
+        if (dx_ok) {
+            ps3rt_log("[rsx] host present ready %ux%u (DirectX 11)\n",
                 (unsigned)g_rsx.width, (unsigned)g_rsx.height);
-            rsx_vk_present_clear(0.05f, 0.12f, 0.22f, 1.0f);
-            rsx_vk_poll_window();
+            rsx_dx11_present_clear(0.05f, 0.12f, 0.22f, 1.0f);
+            rsx_dx11_poll_window();
         } else {
-            ps3rt_log("[rsx] Vulkan 1.1 unavailable on this GPU/driver — OpenGL 4.5 path\n");
-            g_gfx_api = 1;
-            g_backend = 1;
+            ps3rt_log("[rsx] DirectX 11 init failed — OpenGL 4.5 path\n");
+            g_gfx_api = 0;
+            g_backend = 0;
             if (rsx_gl_init((void*)g_hwnd, g_rsx.width, g_rsx.height)) {
                 rsx_gl_present_clear(0.05f, 0.12f, 0.22f, 1.0f);
-                ps3rt_log("[rsx] host present ready %ux%u (OpenGL fallback)\n",
+                ps3rt_log("[rsx] host present ready %ux%u (OpenGL)\n",
                     (unsigned)g_rsx.width, (unsigned)g_rsx.height);
             } else {
-                ps3rt_log("[rsx] OpenGL fallback failed — soft GDI present\n");
+                ps3rt_log("[rsx] OpenGL init failed — soft GDI present\n");
                 rsx_host_present_soft();
             }
         }
@@ -650,10 +624,10 @@ static void rsx_host_present_soft() {
 
 static void rsx_host_present_clear() {
     if (!g_hwnd) return;
-    if (g_gfx_api == 0 && rsx_vk_ready()) {
-        // Dark blue clear via Vulkan swapchain
-        rsx_vk_present_clear(0.03f, 0.06f, 0.12f, 1.0f);
-        rsx_vk_poll_window();
+    if (g_gfx_api == 1 && rsx_dx11_ready()) {
+        // Dark blue clear via DirectX11 swapchain
+        rsx_dx11_present_clear(0.03f, 0.06f, 0.12f, 1.0f);
+        rsx_dx11_poll_window();
         return;
     }
     rsx_host_present_soft();
@@ -793,6 +767,7 @@ static bool rsx_state_apply_method(uint32_t method, uint32_t arg) {
     if (kind == RSX_M_TEXTURE_OFFSET || kind == RSX_M_TEXTURE_FORMAT) {
         g_rsx.tex_offset = arg;
         rsx_tex_stream_set_offset(&g_tex_stream, arg);
+        { static int s_tm; if (s_tm < 16) { ps3rt_log("[rsx] tex method raw=0x%x host=0x%x\n", (unsigned)arg, (unsigned)(arg & 0x7FFFFFFFu)); ++s_tm; } }
         rsx_sw_ensure(); rsx_sw_set_tex0(&g_sw, arg, 0, 256, 256, 0);
         ppsx33::rsx::rsx_texture_bind(0, arg, 0, g_rsx.width, g_rsx.height, 0);
         return true;
@@ -820,6 +795,7 @@ static bool rsx_state_apply_method(uint32_t method, uint32_t arg) {
     case 0x1d88: case 0x1a00: // texture offset unit0
         g_rsx.tex_offset = arg;
         rsx_tex_stream_set_offset(&g_tex_stream, arg);
+        { static int s_tm; if (s_tm < 16) { ps3rt_log("[rsx] tex method raw=0x%x host=0x%x\n", (unsigned)arg, (unsigned)(arg & 0x7FFFFFFFu)); ++s_tm; } }
         rsx_sw_ensure(); rsx_sw_set_tex0(&g_sw, arg, 0, 256, 256, 0);
         ppsx33::rsx::rsx_texture_bind(0, arg, 0, g_rsx.width, g_rsx.height, 0);
         return true;
@@ -861,18 +837,18 @@ static void rsx_draw_host(uint8_t* mem) {
         uint32_t pitch = g_rsx.color_pitch ? g_rsx.color_pitch : (fb.pitch ? fb.pitch : gw * 4u);
         if (pitch < gw * 4u) pitch = gw * 4u;
         if (gmem && (size_t)off + (size_t)pitch * gh <= msz) {
-            if (g_gfx_api == 0 && rsx_vk_ready())
-                presented = rsx_vk_present_guest_rgba(gmem + off, gw, gh, pitch);
-            else if (g_gfx_api == 1 && rsx_gl_ready())
+            if (g_gfx_api == 1 && rsx_dx11_ready())
+                presented = rsx_dx11_present_guest_rgba(gmem + off, gw, gh, pitch);
+            else if (g_gfx_api == 0 && rsx_gl_ready())
                 presented = rsx_gl_present_guest_rgba(gmem + off, gw, gh, pitch);
             if (presented) g_rsx.draws_guest++;
         }
     }
     if (!presented) {
-        if (g_gfx_api == 1 && rsx_gl_ready())
+        if (g_gfx_api == 0 && rsx_gl_ready())
             rsx_gl_present_clear(0.05f, 0.05f, 0.08f, 1.f);
-        else if (g_gfx_api == 0 && rsx_vk_ready())
-            rsx_vk_present_clear(0.05f, 0.05f, 0.08f, 1.f);
+        else if (g_gfx_api == 1 && rsx_dx11_ready())
+            rsx_dx11_present_clear(0.05f, 0.05f, 0.08f, 1.f);
         else
             rsx_host_present_clear();
     }
@@ -1095,7 +1071,7 @@ PS3RT_API void ps3rt_rsx_set_color_surface(uint32_t offset, uint32_t w, uint32_t
     rsx_surface_bind_color(offset, pitch, w, h);
     ppsx33::rsx::rsx_framebuffer_bind_color(offset, pitch, w, h, 0);
     /* Kick OpenGL present of this surface so frames appear without waiting for flip races */
-    if (g_gfx_api == 1 && rsx_gl_ready()) {
+    if (g_gfx_api == 0 && rsx_gl_ready()) {
         uint8_t* mem = ps3rt_guest_mem_ptr();
         size_t msz = ps3rt_guest_mem_size();
         uint32_t pw = w ? w : 720, ph = h ? h : 560;
@@ -1175,7 +1151,7 @@ PS3RT_API void ps3rt_rsx_flip(uint32_t buf_id) {
 
         }
     }
-    if (g_gfx_api == 0 && rsx_vk_ready() && g_rsx.color_offset) {
+    if (g_gfx_api == 1 && rsx_dx11_ready() && g_rsx.color_offset) {
         uint8_t* mem = ps3rt_guest_mem_ptr();
         size_t msz = ps3rt_guest_mem_size();
         uint32_t off = g_rsx.color_offset;
@@ -1194,11 +1170,11 @@ PS3RT_API void ps3rt_rsx_flip(uint32_t buf_id) {
             else
                 {
                 uint32_t pw = 720, ph = 576; rsx_res_get(&pw, &ph);
-                presented = rsx_vk_present_guest_rgba(mem + off, pw, ph, pitch);
+                presented = rsx_dx11_present_guest_rgba(mem + off, pw, ph, pitch);
             }
-            if (presented) { g_rsx.draws_guest++; rsx_vk_poll_window(); }
+            if (presented) { g_rsx.draws_guest++; rsx_dx11_poll_window(); }
         }
-    } else if (g_gfx_api == 1 && rsx_gl_ready() && g_rsx.color_offset) {
+    } else if (g_gfx_api == 0 && rsx_gl_ready() && g_rsx.color_offset) {
         uint8_t* mem = ps3rt_guest_mem_ptr();
         size_t msz = ps3rt_guest_mem_size();
         uint32_t off = g_rsx.color_offset;
@@ -1240,9 +1216,9 @@ PS3RT_API void ps3rt_rsx_flip(uint32_t buf_id) {
 PS3RT_API void ps3rt_rsx_tick(void) {
     // Present only on HWND pump thread — tick only pumps messages / light poll
     if (g_hwnd) {
-        if (g_gfx_api == 0 && rsx_vk_ready())
-            rsx_vk_poll_window();
-        else if (g_gfx_api == 1 && rsx_gl_ready())
+        if (g_gfx_api == 1 && rsx_dx11_ready())
+            rsx_dx11_poll_window();
+        else if (g_gfx_api == 0 && rsx_gl_ready())
             rsx_gl_poll_window();
         else
             rsx_host_present_soft();

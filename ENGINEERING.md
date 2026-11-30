@@ -9,12 +9,12 @@
 
 - CMake, Windows x64, **MSVC**, **Qt 6** Widgets (`find_package(Qt6 REQUIRED COMPONENTS Widgets)`).
 - Qt install example: `aqt install-qt windows desktop 6.8.0 win64_msvc2022_64 -O C:\Qt` then add `C:\Qt\6.8.0\msvc2022_64\bin` to PATH.
-- Output: `build/dist/PPSX33.exe`, `ps3core.dll`, **`ps3rt.dll`** (unified), `vulkan-1.dll`, logos, `runtime/` headers.
+- Output: `build/dist/PPSX33.exe`, `ps3core.dll`, **`ps3rt.dll`** (unified), logos, `runtime/` headers.
 - Host version: **1.1.0-Alpha** (RC VERSIONINFO + `AppVersion.h`). `PPSX33.exe -version`
 
 ## Runtime model
 
-Single **`ps3rt.dll`** contains HLE, RSX FIFO/device, Vulkan backend, present/draw, audio, shader bind. Game EXE links `ps3rt.lib` and loads `ps3rt.dll`.
+Single **`ps3rt.dll`** contains HLE, RSX FIFO/device, OpenGL/DX11 present/draw, audio, shader bind. Game EXE links `ps3rt.lib` and loads `ps3rt.dll`.
 
 ## Game build path
 
@@ -44,11 +44,11 @@ Runtime logs: `GameName-YYYY-MM-DD_HH-MM-SS.txt` under USRDIR / Report tab. Assi
 
 | Backend | Status |
 |---------|--------|
-| Vulkan 1.1 | Default; true 1.1 instance (`apiVersion` 1.1); soft OpenGL fallback on loader/device failure |
-| OpenGL 4.5 | Secondary; WGL compatibility profile + GLSL texture blit of guest RGBA; present_host path |
+| OpenGL 4.5 | Default; WGL compatibility + guest RGBA blit |
+| DirectX 11 | Secondary; D3D11 device + staging upload of guest RGBA (#) |
 | # Texture stream | Shared offset/format state for SW + both backends |
 
-API chosen in **Modify.exe** (not main UI). Runtime: `ps3rt_set_graphics_backend` (0=Vulkan, 1=OpenGL).
+API chosen in **Modify.exe** (not main UI). Runtime: `ps3rt_set_graphics_backend` (0=DirectX11, 1=OpenGL).
 
 ## Software raster path
 
@@ -57,5 +57,5 @@ API chosen in **Modify.exe** (not main UI). Runtime: `ps3rt_set_graphics_backend
 ## Texture stream + host present (#)
 
 - `src/RSX/texture_stream/` — tracks NV4097 texture offsets (strips LOCAL/MAIN bit31); logs early binds.
-- `src/RSX/present_host/` — `rsx_present_host_color_surface(backend, …)` presents guest RGBA via **OpenGL 4.5** or **Vulkan 1.1**.
+- `src/RSX/present_host/` — `rsx_present_host_color_surface(backend, …)` presents guest RGBA via **OpenGL 4.5** or **DirectX11 1.1**.
 - Wired from `rsx_device.cpp` after SW draws. PSARC virtual-open + query APIs live in `assets.cpp` / **ps3rt.dll** (no separate CLI).
