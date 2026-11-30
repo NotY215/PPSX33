@@ -1,8 +1,8 @@
 PPSX33 run log
 mode=launch_in_game_folder
 api=Vulkan11
-file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-Vulkan11-2026-11-26_10-56-48.txt
-[ps3rt] log file (in_game_folder): E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-Vulkan11-2026-11-26_10-56-48.txt
+file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-Vulkan11-2026-11-30_17-22-26.txt
+[ps3rt] log file (in_game_folder): E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-Vulkan11-2026-11-30_17-22-26.txt
 [stage] BOOT start
 [ps3rt] map seg0 VA=0x10000 filesz=0x4e76e0 memsz=0x4e76e0
 [ps3rt] map seg1 VA=0x500000 filesz=0x430c0 memsz=0x18f8a0
@@ -26,6 +26,7 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-Vulkan11-2026-11-26_10-56-
 [psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\OLY.PSARC entries=123 block_size=65536 blocks=67841 zlib=1 data_start=0x2208c
 [psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\POS.PSARC entries=52 block_size=65536 blocks=34108 zlib=1 data_start=0x110b0
 [psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\RES.PSARC entries=368 block_size=65536 blocks=46981 zlib=1 data_start=0x19a4a
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\STREAMS.PSARC entries=1126 block_size=65536 blocks=35582 zlib=1 data_start=0x19a10
 [psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\BAS.PSARC entries=76 block_size=65536 blocks=23700 zlib=1 data_start=0xc230
 [psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\CAV.PSARC entries=43 block_size=65536 blocks=40462 zlib=1 data_start=0x14146
 [psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\CHALLENGE.PSARC entries=43 block_size=65536 blocks=190 zlib=1 data_start=0x6a6
@@ -41,7 +42,8 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-Vulkan11-2026-11-26_10-56-
 [psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\OLY.PSARC entries=123 block_size=65536 blocks=67841 zlib=1 data_start=0x2208c
 [psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\POS.PSARC entries=52 block_size=65536 blocks=34108 zlib=1 data_start=0x110b0
 [psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\RES.PSARC entries=368 block_size=65536 blocks=46981 zlib=1 data_start=0x19a4a
-[fs] XX-J asset scan done root=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR  psarcs=30  entries=6978
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\STREAMS.PSARC entries=1126 block_size=65536 blocks=35582 zlib=1 data_start=0x19a10
+[fs] XX-J asset scan done root=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR  psarcs=32  entries=9230
 [stage] BOOT end
 [stage] PPU run start
 [hle] sys_ppu_thread/mutex/cond = partial (subset)
@@ -75,5 +77,5 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-Vulkan11-2026-11-26_10-56-
 [lv2] alloc VA=0x8020000 size=0x100000
 [rsx] XXII-L API preference: Vulkan 1.1 (OpenGL 4.5 secondary; DX11 removed)
 [rsx] XX-O window title="PPSX33 presents GOW3"
-[rsx] Vulkan init begin hwnd=0000000000190A98 720x560 (true 1.1)
+[rsx] Vulkan init begin hwnd=0000000000080854 720x560 (true 1.1)
 [rsx] Vulkan: vulkan-1.dll probe OK — CreateInstance 1.1...
