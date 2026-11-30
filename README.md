@@ -190,7 +190,6 @@ The following requirements apply to **running a recompiled game** (the generated
 | --- | --- | --- |
 | **DirectX11** | **1.1** | Default host renderer. `d3d11 (system)` must be beside the generated game executable. |
 | **OpenGL** | **4.5** | Secondary core-profile path. Feature parity with DirectX11 is in progress. |
-| Direct3D 11 | — | **Not supported.** The D3D11 runtime and dependencies have been removed. |
 
 ### Minimum requirements
 
