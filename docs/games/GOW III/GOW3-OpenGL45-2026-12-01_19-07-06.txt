@@ -1,8 +1,8 @@
 PPSX33 run log
 mode=launch_in_game_folder
 api=OpenGL45
-file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-11-30_19-24-02.txt
-[ps3rt] log file (in_game_folder): E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-11-30_19-24-02.txt
+file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-01_19-07-06.txt
+[ps3rt] log file (in_game_folder): E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-01_19-07-06.txt
 [stage] BOOT start
 [ps3rt] map seg0 VA=0x10000 filesz=0x4e76e0 memsz=0x4e76e0
 [ps3rt] map seg1 VA=0x500000 filesz=0x430c0 memsz=0x18f8a0
@@ -11,41 +11,65 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-11-30_19-24-
 [save] root=C:\Users\shrey\OneDrive\Documents\GOW3\PS3_SAVEDATA (PS3-native only; no savestates)
 [psarc] XX-J zlib loaded
 [fs] game_root=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR
-[psarc] manifest names=0 for E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\BAS.PSARC (sample)
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\BAS.PSARC entries=76 block_size=65536 blocks=23700 zlib=1 data_start=0xc230
-[psarc] manifest names=0 for E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\CAV.PSARC (sample)
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\CAV.PSARC entries=43 block_size=65536 blocks=40462 zlib=1 data_start=0x14146
-[psarc] manifest names=0 for E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\CHALLENGE.PSARC (sample)
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\CHALLENGE.PSARC entries=43 block_size=65536 blocks=190 zlib=1 data_start=0x6a6
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\CRN.PSARC entries=22 block_size=65536 blocks=8357 zlib=1 data_start=0x43fe
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\ENGLISH.PSARC entries=2012 block_size=65536 blocks=16119 zlib=1 data_start=0x169d6
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GAME.PSARC entries=122 block_size=65536 blocks=5311 zlib=1 data_start=0x37ea
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GAME_SUB.PSARC entries=33 block_size=65536 blocks=6247 zlib=1 data_start=0x34cc
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GAZ.PSARC entries=34 block_size=65536 blocks=15909 zlib=1 data_start=0x8066
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\HDS.PSARC entries=112 block_size=65536 blocks=61470 zlib=1 data_start=0x1ed7c
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\ICA.PSARC entries=46 block_size=65536 blocks=21910 zlib=1 data_start=0xb0b0
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\LAB.PSARC entries=28 block_size=65536 blocks=17989 zlib=1 data_start=0x8ff2
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\MUSIC.PSARC entries=375 block_size=65536 blocks=29788 zlib=1 data_start=0x114ca
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\OLY.PSARC entries=123 block_size=65536 blocks=67841 zlib=1 data_start=0x2208c
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\POS.PSARC entries=52 block_size=65536 blocks=34108 zlib=1 data_start=0x110b0
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\RES.PSARC entries=368 block_size=65536 blocks=46981 zlib=1 data_start=0x19a4a
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\STREAMS.PSARC entries=1126 block_size=65536 blocks=35582 zlib=1 data_start=0x19a10
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\BAS.PSARC entries=76 block_size=65536 blocks=23700 zlib=1 data_start=0xc230
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\CAV.PSARC entries=43 block_size=65536 blocks=40462 zlib=1 data_start=0x14146
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\CHALLENGE.PSARC entries=43 block_size=65536 blocks=190 zlib=1 data_start=0x6a6
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\CRN.PSARC entries=22 block_size=65536 blocks=8357 zlib=1 data_start=0x43fe
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\ENGLISH.PSARC entries=2012 block_size=65536 blocks=16119 zlib=1 data_start=0x169d6
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GAME.PSARC entries=122 block_size=65536 blocks=5311 zlib=1 data_start=0x37ea
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GAME_SUB.PSARC entries=33 block_size=65536 blocks=6247 zlib=1 data_start=0x34cc
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GAZ.PSARC entries=34 block_size=65536 blocks=15909 zlib=1 data_start=0x8066
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\HDS.PSARC entries=112 block_size=65536 blocks=61470 zlib=1 data_start=0x1ed7c
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\ICA.PSARC entries=46 block_size=65536 blocks=21910 zlib=1 data_start=0xb0b0
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\LAB.PSARC entries=28 block_size=65536 blocks=17989 zlib=1 data_start=0x8ff2
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\MUSIC.PSARC entries=375 block_size=65536 blocks=29788 zlib=1 data_start=0x114ca
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\OLY.PSARC entries=123 block_size=65536 blocks=67841 zlib=1 data_start=0x2208c
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\POS.PSARC entries=52 block_size=65536 blocks=34108 zlib=1 data_start=0x110b0
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\RES.PSARC entries=368 block_size=65536 blocks=46981 zlib=1 data_start=0x19a4a
-[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\STREAMS.PSARC entries=1126 block_size=65536 blocks=35582 zlib=1 data_start=0x19a10
+[psarc] manifest names=75 for E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\BAS.PSARC (sample)
+[psarc]   name[0]=/WAD/PS3_BE/BAS100.TS
+[psarc]   name[1]=/WAD/PS3_BE/BAS100.WAD
+[psarc]   name[2]=/WAD/PS3_BE/BAS100_STREAMS.TXT
+[psarc]   name[3]=/WAD/PS3_BE/BAS125.TS
+[psarc]   name[4]=/WAD/PS3_BE/BAS125.WAD
+[psarc]   name[5]=/WAD/PS3_BE/BAS125_STREAMS.TXT
+[psarc]   name[6]=/WAD/PS3_BE/BAS150.TS
+[psarc]   name[7]=/WAD/PS3_BE/BAS150.WAD
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\BAS.PSARC entries=76 block_size=65536 blocks=23684 zlib=1 data_start=0xc210
+[psarc] manifest names=42 for E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\CAV.PSARC (sample)
+[psarc]   name[0]=/WAD/PS3_BE/CAV100.TS
+[psarc]   name[1]=/WAD/PS3_BE/CAV100.WAD
+[psarc]   name[2]=/WAD/PS3_BE/CAV100_STREAMS.TXT
+[psarc]   name[3]=/WAD/PS3_BE/CAV200.TS
+[psarc]   name[4]=/WAD/PS3_BE/CAV200.WAD
+[psarc]   name[5]=/WAD/PS3_BE/CAV200_STREAMS.TXT
+[psarc]   name[6]=/WAD/PS3_BE/CAV300.TS
+[psarc]   name[7]=/WAD/PS3_BE/CAV300.WAD
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\CAV.PSARC entries=43 block_size=65536 blocks=40446 zlib=1 data_start=0x14126
+[psarc] manifest names=42 for E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\CHALLENGE.PSARC (sample)
+[psarc]   name[0]=/WAD/PS3_BE/CHALLENGE01.TS
+[psarc]   name[1]=/WAD/PS3_BE/CHALLENGE01.WAD
+[psarc]   name[2]=/WAD/PS3_BE/CHALLENGE01_STREAMS.TXT
+[psarc]   name[3]=/WAD/PS3_BE/CHALLENGE02.TS
+[psarc]   name[4]=/WAD/PS3_BE/CHALLENGE02.WAD
+[psarc]   name[5]=/WAD/PS3_BE/CHALLENGE02_STREAMS.TXT
+[psarc]   name[6]=/WAD/PS3_BE/CHALLENGE03.TS
+[psarc]   name[7]=/WAD/PS3_BE/CHALLENGE03.WAD
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\CHALLENGE.PSARC entries=43 block_size=65536 blocks=174 zlib=1 data_start=0x686
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\CRN.PSARC entries=22 block_size=65536 blocks=8341 zlib=1 data_start=0x43de
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\ENGLISH.PSARC entries=2012 block_size=65536 blocks=16103 zlib=1 data_start=0x169b6
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GAME.PSARC entries=122 block_size=65536 blocks=5295 zlib=1 data_start=0x37ca
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GAME_SUB.PSARC entries=33 block_size=65536 blocks=6231 zlib=1 data_start=0x34ac
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GAZ.PSARC entries=34 block_size=65536 blocks=15893 zlib=1 data_start=0x8046
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\HDS.PSARC entries=112 block_size=65536 blocks=61454 zlib=1 data_start=0x1ed5c
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\ICA.PSARC entries=46 block_size=65536 blocks=21894 zlib=1 data_start=0xb090
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\LAB.PSARC entries=28 block_size=65536 blocks=17973 zlib=1 data_start=0x8fd2
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\MUSIC.PSARC entries=375 block_size=65536 blocks=29772 zlib=1 data_start=0x114aa
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\OLY.PSARC entries=123 block_size=65536 blocks=67825 zlib=1 data_start=0x2206c
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\POS.PSARC entries=52 block_size=65536 blocks=34092 zlib=1 data_start=0x11090
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\RES.PSARC entries=368 block_size=65536 blocks=46965 zlib=1 data_start=0x19a2a
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\STREAMS.PSARC entries=1126 block_size=65536 blocks=35566 zlib=1 data_start=0x199f0
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\BAS.PSARC entries=76 block_size=65536 blocks=23684 zlib=1 data_start=0xc210
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\CAV.PSARC entries=43 block_size=65536 blocks=40446 zlib=1 data_start=0x14126
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\CHALLENGE.PSARC entries=43 block_size=65536 blocks=174 zlib=1 data_start=0x686
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\CRN.PSARC entries=22 block_size=65536 blocks=8341 zlib=1 data_start=0x43de
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\ENGLISH.PSARC entries=2012 block_size=65536 blocks=16103 zlib=1 data_start=0x169b6
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GAME.PSARC entries=122 block_size=65536 blocks=5295 zlib=1 data_start=0x37ca
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GAME_SUB.PSARC entries=33 block_size=65536 blocks=6231 zlib=1 data_start=0x34ac
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GAZ.PSARC entries=34 block_size=65536 blocks=15893 zlib=1 data_start=0x8046
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\HDS.PSARC entries=112 block_size=65536 blocks=61454 zlib=1 data_start=0x1ed5c
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\ICA.PSARC entries=46 block_size=65536 blocks=21894 zlib=1 data_start=0xb090
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\LAB.PSARC entries=28 block_size=65536 blocks=17973 zlib=1 data_start=0x8fd2
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\MUSIC.PSARC entries=375 block_size=65536 blocks=29772 zlib=1 data_start=0x114aa
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\OLY.PSARC entries=123 block_size=65536 blocks=67825 zlib=1 data_start=0x2206c
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\POS.PSARC entries=52 block_size=65536 blocks=34092 zlib=1 data_start=0x11090
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\RES.PSARC entries=368 block_size=65536 blocks=46965 zlib=1 data_start=0x19a2a
+[psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\STREAMS.PSARC entries=1126 block_size=65536 blocks=35566 zlib=1 data_start=0x199f0
 [fs] XX-J asset scan done root=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR  psarcs=32  entries=9230
 [stage] BOOT end
 [stage] PPU run start
@@ -78,7 +102,7 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-11-30_19-24-
 [lv2] alloc VA=0x8001000 size=0x10000
 [gcm] labels  @ 0x8001000
 [lv2] alloc VA=0x8020000 size=0x100000
-[rsx] XXII-L API preference: OpenGL (Vulkan secondary)
+[rsx] XXII-L API preference: OpenGL 4.5 (DirectX 11 secondary)
 [rsx] XX-O window title="PPSX33 presents GOW3"
 [rsx] OpenGL 4.5 compatibility context
 [rsx] OpenGL: shader fullscreen blit ready
@@ -88,7 +112,7 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-11-30_19-24-
 [rsx] HWND pump thread started
 [rsx] OpenGL host present pulse #1
 [rsx] icons root=E:\GAMES_PS3\God of War III\PS3_GAME ICON0=ok PIC1=ok
-[rsx] init fifo=0x8020000 size=0x100000 backend=1 (guest-PUT probe ready)
+[rsx] init fifo=0x8020000 size=0x100000 backend=0 (guest-PUT probe ready)
 [lv2] alloc VA=0x8120000 size=0x4000
 [lv2] alloc VA=0x8130000 size=0x1000000
 [gcm] local_addr @ 0x8130000
@@ -135,11 +159,11 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-11-30_19-24-
 [rsx] sw-draw with tex=0 (using procedural sample) color=0x8130000
 [rsx] sw-rast draw_id=2 mode=4 first=0 count=3 tris=1 va0=0x8930000 tex=0x0 color=0x8130000
 [rsx] OpenGL guest present frame=4 720x560 pitch=2880
-[rsx] present_host backend=1 color=0x8130000 720x560 pitch=2880
+[rsx] present_host backend=0 color=0x8130000 720x560 pitch=2880
 [rsx] sw-draw with tex=0 (using procedural sample) color=0x8130000
 [rsx] sw-rast draw_id=2 mode=4 first=0 count=3 tris=1 va0=0x8930000 tex=0x0 color=0x8130000
 [rsx] OpenGL guest present frame=5 720x560 pitch=2880
-[rsx] present_host backend=1 color=0x8130000 720x560 pitch=2880
+[rsx] present_host backend=0 color=0x8130000 720x560 pitch=2880
 [rsx] OpenGL guest present frame=6 720x560 pitch=2880
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=1
 [gcm] inject CMDSTREAM color=0x8130000 va0=0x8930000 draw3
@@ -168,10 +192,10 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-11-30_19-24-
 [rsx] OpenGL guest present frame=8 720x560 pitch=2880
 [rsx] sw-draw with tex=0 (using procedural sample) color=0x8130000
 [rsx] sw-rast draw_id=6 mode=4 first=0 count=3 tris=1 va0=0x8930000 tex=0x0 color=0x8130000
-[rsx] present_host backend=1 color=0x8130000 720x560 pitch=2880
+[rsx] present_host backend=0 color=0x8130000 720x560 pitch=2880
 [rsx] sw-draw with tex=0 (using procedural sample) color=0x8130000
 [rsx] sw-rast draw_id=6 mode=4 first=0 count=3 tris=1 va0=0x8930000 tex=0x0 color=0x8130000
-[rsx] present_host backend=1 color=0x8130000 720x560 pitch=2880
+[rsx] present_host backend=0 color=0x8130000 720x560 pitch=2880
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=2
 [gcm] inject CMDSTREAM color=0x8130000 va0=0x8930000 draw3
 [rsx] FIFO seed #2 put=0xd0
@@ -194,10 +218,10 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-11-30_19-24-
 [ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
 [rsx] sw-draw with tex=0 (using procedural sample) color=0x8130000
 [rsx] sw-rast draw_id=10 mode=4 first=0 count=3 tris=1 va0=0x8930000 tex=0x0 color=0x8130000
-[rsx] present_host backend=1 color=0x8130000 720x560 pitch=2880
+[rsx] present_host backend=0 color=0x8130000 720x560 pitch=2880
 [rsx] sw-draw with tex=0 (using procedural sample) color=0x8130000
 [rsx] sw-rast draw_id=10 mode=4 first=0 count=3 tris=1 va0=0x8930000 tex=0x0 color=0x8130000
-[rsx] present_host backend=1 color=0x8130000 720x560 pitch=2880
+[rsx] present_host backend=0 color=0x8130000 720x560 pitch=2880
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=3
 [gcm] inject CMDSTREAM color=0x8130000 va0=0x8930000 draw3
 [rsx] FIFO seed #3 put=0x138
@@ -216,10 +240,10 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-11-30_19-24-
 [ps3] P0 sticky soft-continue -> 0x20000
 [rsx] sw-draw with tex=0 (using procedural sample) color=0x8130000
 [rsx] sw-rast draw_id=14 mode=4 first=0 count=3 tris=1 va0=0x8930000 tex=0x0 color=0x8130000
-[rsx] present_host backend=1 color=0x8130000 720x560 pitch=2880
+[rsx] present_host backend=0 color=0x8130000 720x560 pitch=2880
 [rsx] sw-draw with tex=0 (using procedural sample) color=0x8130000
 [rsx] sw-rast draw_id=14 mode=4 first=0 count=3 tris=1 va0=0x8930000 tex=0x0 color=0x8130000
-[rsx] present_host backend=1 color=0x8130000 720x560 pitch=2880
+[rsx] present_host backend=0 color=0x8130000 720x560 pitch=2880
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=4
 [gcm] inject CMDSTREAM color=0x8130000 va0=0x8930000 draw3
 [rsx] FIFO seed #4 put=0x1a0
@@ -424,7 +448,7 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-11-30_19-24-
 [ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
 [ps3] P0 sticky soft-continue -> 0x20000
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=20
-[rsx] flip #17 guest=115 diag=120 draws=80 methods=52 packets=26 known=260 unk=0 put=0x820 get=0x820 color=0x8130000 720x560
+[rsx] flip #17 guest=117 diag=120 draws=80 methods=52 packets=26 known=260 unk=0 put=0x820 get=0x820 color=0x8130000 720x560
 [ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf1089e0
 [ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
 [ps3] P0 sticky soft-continue -> 0x20000
@@ -436,7 +460,7 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-11-30_19-24-
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=21
 [rsx] guest-PUT put=0x888 get=0x0 ref=0x888
 [gcm] XXIV-B guest put=0x888 get=0x0
-[rsx] flip #18 guest=121 diag=126 draws=84 methods=26 packets=13 known=273 unk=0 put=0x888 get=0x888 color=0x8130000 720x560
+[rsx] flip #18 guest=123 diag=126 draws=84 methods=26 packets=13 known=273 unk=0 put=0x888 get=0x888 color=0x8130000 720x560
 [ps3] P0 sticky soft-continue -> 0x20000
 [e2e] XXV-J checklist
 [e2e]   boot_mem=OK gcm=1 pad_init=0
@@ -449,8 +473,9 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-11-30_19-24-
 [ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf1093a0
 [ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
 [ps3] P0 sticky soft-continue -> 0x20000
+[rsx] OpenGL guest present frame=129 720x560 pitch=2880
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=22
-[rsx] flip #19 guest=127 diag=132 draws=88 methods=26 packets=13 known=286 unk=0 put=0x8f0 get=0x8f0 color=0x8130000 720x560
+[rsx] flip #19 guest=129 diag=132 draws=88 methods=26 packets=13 known=286 unk=0 put=0x8f0 get=0x8f0 color=0x8130000 720x560
 [ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf109610
 [ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
 [ps3] P0 sticky soft-continue -> 0x20000
@@ -460,7 +485,6 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-11-30_19-24-
 [ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf109af0
 [ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
 [ps3] P0 sticky soft-continue -> 0x20000
-[rsx] OpenGL guest present frame=129 720x560 pitch=2880
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=23
 [ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf109d60
 [ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
@@ -470,187 +494,18 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-11-30_19-24-
 [ps3] P0 sticky soft-continue -> 0x20000
 [rsx] guest-PUT put=0x958 get=0x0 ref=0x958
 [gcm] XXIV-B guest put=0x958 get=0x0
-[rsx] flip #20 guest=133 diag=138 draws=92 methods=26 packets=13 known=299 unk=0 put=0x958 get=0x958 color=0x8130000 720x560
+[rsx] flip #20 guest=135 diag=138 draws=92 methods=26 packets=13 known=299 unk=0 put=0x958 get=0x958 color=0x8130000 720x560
 [ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10a240
 [ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
 [ps3] P0 sticky soft-continue -> 0x20000
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=24
-[rsx] flip #21 guest=139 diag=144 draws=96 methods=26 packets=13 known=312 unk=0 put=0x9c0 get=0x9c0 color=0x8130000 720x560
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10a4b0
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10a720
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10a990
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10ac00
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10ae70
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[rsx] flip #22 guest=150 diag=156 draws=104 methods=52 packets=26 known=338 unk=0 put=0xa90 get=0xa90 color=0x8130000 720x560
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10b0e0
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[rsx] guest-PUT put=0xa90 get=0x0 ref=0xa90
-[gcm] XXIV-B guest put=0xa90 get=0x0
-[rsx] flip #23 guest=151 diag=156 draws=104 methods=0 packets=0 known=338 unk=0 put=0xa90 get=0xa90 color=0x8130000 720x560
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10b350
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10b5c0
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10b830
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10baa0
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10bd10
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[rsx] OpenGL guest present frame=161 720x560 pitch=2880
-[rsx] flip #24 guest=162 diag=168 draws=112 methods=52 packets=26 known=364 unk=0 put=0xb60 get=0xb60 color=0x8130000 720x560
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10bf80
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10c1f0
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10c460
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[rsx] guest-PUT put=0xbc8 get=0x0 ref=0xbc8
-[gcm] XXIV-B guest put=0xbc8 get=0x0
-[rsx] flip #25 guest=168 diag=174 draws=116 methods=26 packets=13 known=377 unk=0 put=0xbc8 get=0xbc8 color=0x8130000 720x560
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10c6d0
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10c940
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10cbb0
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[rsx] flip #26 guest=174 diag=180 draws=120 methods=26 packets=13 known=390 unk=0 put=0xc30 get=0xc30 color=0x8130000 720x560
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10ce20
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10d090
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10d300
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10d570
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[rsx] guest-PUT put=0xc98 get=0x0 ref=0xc98
-[gcm] XXIV-B guest put=0xc98 get=0x0
-[rsx] flip #27 guest=180 diag=186 draws=124 methods=26 packets=13 known=403 unk=0 put=0xc98 get=0xc98 color=0x8130000 720x560
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10d7e0
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[rsx] FIFO seed #32 put=0xd00
-[rsx] flip #28 guest=186 diag=192 draws=128 methods=26 packets=13 known=416 unk=0 put=0xd00 get=0xd00 color=0x8130000 720x560
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10da50
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10dcc0
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10df30
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10e1a0
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10e410
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10e680
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[rsx] OpenGL guest present frame=193 720x560 pitch=2880
-[rsx] flip #29 guest=197 diag=204 draws=136 methods=52 packets=26 known=442 unk=0 put=0xdd0 get=0xdd0 color=0x8130000 720x560
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10e8f0
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[rsx] guest-PUT put=0xdd0 get=0x0 ref=0xdd0
-[gcm] XXIV-B guest put=0xdd0 get=0x0
-[rsx] flip #30 guest=198 diag=204 draws=136 methods=0 packets=0 known=442 unk=0 put=0xdd0 get=0xdd0 color=0x8130000 720x560
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10eb60
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10edd0
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10f040
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10f2b0
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[rsx] flip #31 guest=209 diag=216 draws=144 methods=52 packets=26 known=468 unk=0 put=0xea0 get=0xea0 color=0x8130000 720x560
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10f520
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10f790
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10fa00
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[rsx] guest-PUT put=0xf08 get=0x0 ref=0xf08
-[rsx] flip #32 guest=215 diag=222 draws=148 methods=26 packets=13 known=481 unk=0 put=0xf08 get=0xf08 color=0x8130000 720x560
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10fc70
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10fee0
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf110150
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf1103c0
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf110630
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf1108a0
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[rsx] OpenGL guest present frame=225 720x560 pitch=2880
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf110b10
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[rsx] guest-PUT put=0xfd8 get=0x0 ref=0xfd8
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf110d80
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf110ff0
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf111260
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf1114d0
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
-[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf111740
-[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
-[ps3] P0 sticky soft-continue -> 0x20000
 [stage] EXIT requested
 [ps3rt] exit requested
 [stage] EXIT requested
 [ps3rt] exit requested
 [stage] EXIT requested
 [ps3rt] exit requested
+[rsx] flip #21 guest=141 diag=144 draws=96 methods=26 packets=13 known=312 unk=0 put=0x9c0 get=0x9c0 color=0x8130000 720x560
 [ps3rt] force exit
 
 --- log end ---
