@@ -1,8 +1,8 @@
 PPSX33 run log
 mode=launch_in_game_folder
 api=OpenGL45
-file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-01_19-07-06.txt
-[ps3rt] log file (in_game_folder): E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-01_19-07-06.txt
+file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-01_20-14-11.txt
+[ps3rt] log file (in_game_folder): E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-01_20-14-11.txt
 [stage] BOOT start
 [ps3rt] map seg0 VA=0x10000 filesz=0x4e76e0 memsz=0x4e76e0
 [ps3rt] map seg1 VA=0x500000 filesz=0x430c0 memsz=0x18f8a0
@@ -71,6 +71,10 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-01_19-07-
 [psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\RES.PSARC entries=368 block_size=65536 blocks=46965 zlib=1 data_start=0x19a2a
 [psarc] XX-J E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\STREAMS.PSARC entries=1126 block_size=65536 blocks=35566 zlib=1 data_start=0x199f0
 [fs] XX-J asset scan done root=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR  psarcs=32  entries=9230
+[psarc] stream probe OK path="BAS100.WAD" -> "/WAD/PS3_BE/BAS100.WAD" usize=36349648 from E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\BAS.PSARC
+[psarc] stream probe OK path="/WAD/PS3_BE/BAS100.WAD" -> "/WAD/PS3_BE/BAS100.WAD" usize=36349648 from E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\BAS.PSARC
+[psarc] stream probe OK path="PS3_BE/BAS100.WAD" -> "/WAD/PS3_BE/BAS100.WAD" usize=36349648 from E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\BAS.PSARC
+[psarc] stream probe OK path="BAS100.TS" -> "/WAD/PS3_BE/BAS100.TS" usize=144834560 from E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\BAS.PSARC
 [stage] BOOT end
 [stage] PPU run start
 [hle] sys_ppu_thread/mutex/cond = partial (subset)
@@ -499,13 +503,136 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-01_19-07-
 [ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
 [ps3] P0 sticky soft-continue -> 0x20000
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=24
-[stage] EXIT requested
-[ps3rt] exit requested
-[stage] EXIT requested
-[ps3rt] exit requested
-[stage] EXIT requested
-[ps3rt] exit requested
 [rsx] flip #21 guest=141 diag=144 draws=96 methods=26 packets=13 known=312 unk=0 put=0x9c0 get=0x9c0 color=0x8130000 720x560
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10a4b0
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10a720
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10a990
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10ac00
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10ae70
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[rsx] flip #22 guest=152 diag=156 draws=104 methods=52 packets=26 known=338 unk=0 put=0xa90 get=0xa90 color=0x8130000 720x560
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10b0e0
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[rsx] guest-PUT put=0xa90 get=0x0 ref=0xa90
+[gcm] XXIV-B guest put=0xa90 get=0x0
+[rsx] flip #23 guest=153 diag=156 draws=104 methods=0 packets=0 known=338 unk=0 put=0xa90 get=0xa90 color=0x8130000 720x560
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10b350
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10b5c0
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10b830
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10baa0
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10bd10
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[rsx] OpenGL guest present frame=161 720x560 pitch=2880
+[rsx] flip #24 guest=164 diag=168 draws=112 methods=52 packets=26 known=364 unk=0 put=0xb60 get=0xb60 color=0x8130000 720x560
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10bf80
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10c1f0
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10c460
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[rsx] guest-PUT put=0xbc8 get=0x0 ref=0xbc8
+[gcm] XXIV-B guest put=0xbc8 get=0x0
+[rsx] flip #25 guest=170 diag=174 draws=116 methods=26 packets=13 known=377 unk=0 put=0xbc8 get=0xbc8 color=0x8130000 720x560
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10c6d0
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10c940
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10cbb0
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[rsx] flip #26 guest=176 diag=180 draws=120 methods=26 packets=13 known=390 unk=0 put=0xc30 get=0xc30 color=0x8130000 720x560
+[ps3] P0 sticky soft-continue -> 0x20000
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10ce20
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10d090
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10d300
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10d570
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[rsx] guest-PUT put=0xc98 get=0x0 ref=0xc98
+[gcm] XXIV-B guest put=0xc98 get=0x0
+[rsx] flip #27 guest=182 diag=186 draws=124 methods=26 packets=13 known=403 unk=0 put=0xc98 get=0xc98 color=0x8130000 720x560
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10d7e0
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[rsx] FIFO seed #32 put=0xd00
+[rsx] flip #28 guest=188 diag=192 draws=128 methods=26 packets=13 known=416 unk=0 put=0xd00 get=0xd00 color=0x8130000 720x560
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10da50
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10dcc0
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10df30
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[rsx] OpenGL guest present frame=193 720x560 pitch=2880
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10e1a0
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10e410
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10e680
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[rsx] flip #29 guest=199 diag=204 draws=136 methods=52 packets=26 known=442 unk=0 put=0xdd0 get=0xdd0 color=0x8130000 720x560
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10e8f0
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[rsx] guest-PUT put=0xdd0 get=0x0 ref=0xdd0
+[gcm] XXIV-B guest put=0xdd0 get=0x0
+[rsx] flip #30 guest=200 diag=204 draws=136 methods=0 packets=0 known=442 unk=0 put=0xdd0 get=0xdd0 color=0x8130000 720x560
+[ps3] P0 sticky soft-continue -> 0x20000
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10eb60
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10edd0
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10f040
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10f2b0
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[rsx] flip #31 guest=211 diag=216 draws=144 methods=52 packets=26 known=468 unk=0 put=0xea0 get=0xea0 color=0x8130000 720x560
+[ps3] XXV-F FAULT sticky_break pc=0x0 class=invalid lr=0x0 ctr=0x0 toc=r2=0x52d6c8 sp=r1=0xf10f520
+[ps3] XXV-F FAULT gpr3-10 0 1 3cc482 0 0 0 0 0
+[ps3] P0 sticky soft-continue -> 0x20000
+[stage] EXIT requested
+[ps3rt] exit requested
+[stage] EXIT requested
+[ps3rt] exit requested
+[stage] EXIT requested
+[ps3rt] exit requested
 [ps3rt] force exit
 
 --- log end ---
