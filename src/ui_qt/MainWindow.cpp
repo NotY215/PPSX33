@@ -95,6 +95,7 @@ void MainWindow::buildUi() {
     auto* logoLay = new QVBoxLayout(logoBox);
     logoLay->setAlignment(Qt::AlignCenter);
     m_logoAnim = new UiLogoAnim(logoBox);
+    m_logoAnim->setTileSize(100); /* fits sidebar; ring + logo balanced */
     m_logoAnim->setLogoPath(QCoreApplication::applicationDirPath() + QStringLiteral("/ppsx33-logo.png"));
     auto* title = new QLabel(QStringLiteral("PPSX33"), logoBox);
     title->setObjectName(QStringLiteral("sideTitle"));
@@ -300,7 +301,7 @@ void MainWindow::applyTheme() {
     setStyleSheet(QStringLiteral(
         "QMainWindow { background:#080b11; }"
         "QFrame#sidebar { background:#0a101c; border-right:1px solid #152033; }"
-        "QFrame#logoBox { background:#0d1524; border:1px solid #1a2a44; border-radius:14px; padding:10px; }"
+        "QFrame#logoBox { background:#0d1524; border:1px solid #1a2a44; border-radius:14px; padding:8px 10px 12px 10px; min-height:150px; }"
         "QLabel#sideTitle { color:#00e5ff; font-size:18px; font-weight:800; letter-spacing:1px; }"
         "QLabel#sideSub { color:#6b83a6; font-size:10px; letter-spacing:1px; }"
         "QLabel#section { color:#5b7396; font-size:10px; font-weight:700; letter-spacing:1px; margin-top:6px; }"

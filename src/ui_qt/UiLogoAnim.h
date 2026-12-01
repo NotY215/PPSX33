@@ -1,6 +1,6 @@
 #pragma once
 #include <QWidget>
-class QLabel;
+#include <QString>
 class QTimer;
 
 class UiLogoAnim : public QWidget {
@@ -10,14 +10,19 @@ public:
     void setLogoPath(const QString& path);
     void start();
     void stop();
+    /* Preferred display size for the sidebar logo tile (includes ring). */
+    void setTileSize(int side);
+
 protected:
-    void paintEvent(QPaintEvent*) override;
-    QSize sizeHint() const override { return QSize(120, 120); }
+    void paintEvent(QPaintEvent* event) override;
+
 private slots:
     void tick();
+
 private:
-    QString m_path;
     QTimer* m_timer = nullptr;
-    qreal m_angle = 0;
-    qreal m_pulse = 0;
+    QString m_path;
+    qreal m_angle = 0.0;
+    qreal m_pulse = 0.0;
+    int m_tile = 96; /* outer widget size */
 };
