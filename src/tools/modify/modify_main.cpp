@@ -43,8 +43,8 @@ class ModifyWindow : public QMainWindow {
 public:
     ModifyWindow() {
         setWindowTitle(QStringLiteral("PPSX33 Modify"));
-        resize(580, 720);
-        setMinimumSize(480, 600);
+        resize(480, 600);
+        setMinimumSize(420, 520);
         m_dir = QCoreApplication::applicationDirPath();
         discoverGame();
         buildUi();
@@ -167,11 +167,11 @@ private:
     void applyTheme() {
         setStyleSheet(R"(
             QMainWindow, QWidget { background: #0b0f18; color: #e8eef7; font-family: 'Segoe UI'; font-size: 13px; }
-            QLabel#title { font-size: 20px; font-weight: 800; color: #00e5ff; letter-spacing: 0.5px; }
+            QLabel#title { font-size: 16px; font-weight: 800; color: #00e5ff; letter-spacing: 0.5px; }
             QLabel#sub { color: #8ba3c7; }
             QLabel { color: #a8b8d0; }
             QTabWidget::pane { border: 1px solid #243448; background: #121c2e; border-radius: 8px; }
-            QTabBar::tab { background: #0f1828; color: #7f95b5; padding: 10px 16px; margin-right: 3px; border-top-left-radius: 8px; border-top-right-radius: 8px; }
+            QTabBar::tab { background: #0f1828; color: #7f95b5; padding: 6px 12px; margin-right: 3px; border-top-left-radius: 8px; border-top-right-radius: 8px; }
             QTabBar::tab:selected { background: #1a2f4d; color: #e8eef7; border-bottom: 2px solid #00e5ff; }
             QTabBar::tab:hover { color: #00e5ff; }
             QLineEdit, QComboBox {
@@ -181,13 +181,13 @@ private:
             QComboBox QAbstractItemView { background: #152238; color: #e8eef7; selection-background-color: #1e3a5f; }
             QPushButton {
                 background: #1a2f4d; border: 1px solid #3a5a82; border-radius: 8px;
-                padding: 10px 16px; color: #e8eef7; font-weight: 600; min-height: 28px;
+                padding: 5px 12px; color: #e8eef7; font-weight: 600; min-height: 24px; max-height: 30px; font-size: 12px;
             }
             QPushButton:hover { border-color: #00e5ff; background: #203a5c; }
             QPushButton:pressed { background: #00e5ff; color: #041018; }
             QPushButton#play {
                 background: #00e5ff; color: #041018; font-weight: 800; font-size: 15px;
-                border: none; min-height: 36px;
+                border: none; min-height: 30px; max-height: 34px;
             }
             QPushButton#play:hover { background: #5ff0ff; }
             QTextEdit {

@@ -48,15 +48,16 @@
 static QPushButton* makeSideBtn(const QString& text, QWidget* parent) {
     auto* b = new QPushButton(text, parent);
     b->setCursor(Qt::PointingHandCursor);
-    b->setMinimumHeight(38);
+    b->setMinimumHeight(28);
+    b->setMaximumHeight(32);
     b->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     return b;
 }
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     setWindowTitle(QStringLiteral("PPSX33 · PlayStation 3 Recompiler · %1").arg(QStringLiteral("1.1.0-alpha")));
-    resize(1280, 820);
-    setMinimumSize(1024, 700);
+    resize(1200, 760);
+    setMinimumSize(960, 640);
     QString png = QCoreApplication::applicationDirPath() + QStringLiteral("/ppsx33-logo.png");
     QIcon icon(png);
     if (icon.isNull()) icon = QIcon(QStringLiteral(":/assets/ppsx33-logo.png"));
@@ -85,21 +86,22 @@ void MainWindow::buildUi() {
 
     auto* side = new QFrame(this);
     side->setObjectName(QStringLiteral("sidebar"));
-    side->setFixedWidth(268);
+    side->setFixedWidth(220);
     auto* sideLay = new QVBoxLayout(side);
-    sideLay->setContentsMargins(16, 18, 16, 16);
-    sideLay->setSpacing(10);
+    sideLay->setContentsMargins(10, 12, 10, 10);
+    sideLay->setSpacing(6);
 
     auto* logoBox = new QFrame(side);
     logoBox->setObjectName(QStringLiteral("logoBox"));
     auto* logoLay = new QVBoxLayout(logoBox);
     logoLay->setAlignment(Qt::AlignCenter);
     m_logoAnim = new UiLogoAnim(logoBox);
-    m_logoAnim->setTileSize(100); /* fits sidebar; ring + logo balanced */
+    m_logoAnim->setTileSize(72); /* compact product tile */
     m_logoAnim->setLogoPath(QCoreApplication::applicationDirPath() + QStringLiteral("/ppsx33-logo.png"));
     auto* title = new QLabel(QStringLiteral("PPSX33"), logoBox);
     title->setObjectName(QStringLiteral("sideTitle"));
     title->setAlignment(Qt::AlignCenter);
+    title->setVisible(false); /* logo art already brands; avoid overlap */
     auto* sub = new QLabel(QStringLiteral("PS3 BINARY RECOMPILER"), logoBox);
     sub->setObjectName(QStringLiteral("sideSub"));
     sub->setAlignment(Qt::AlignCenter);
@@ -299,32 +301,32 @@ void MainWindow::applySettingsToUi() {
 
 void MainWindow::applyTheme() {
     setStyleSheet(QStringLiteral(
-        "QMainWindow { background:#080b11; }"
-        "QFrame#sidebar { background:#0a101c; border-right:1px solid #152033; }"
-        "QFrame#logoBox { background:#0d1524; border:1px solid #1a2a44; border-radius:14px; padding:8px 10px 12px 10px; min-height:150px; }"
-        "QLabel#sideTitle { color:#00e5ff; font-size:18px; font-weight:800; letter-spacing:1px; }"
-        "QLabel#sideSub { color:#6b83a6; font-size:10px; letter-spacing:1px; }"
-        "QLabel#section { color:#5b7396; font-size:10px; font-weight:700; letter-spacing:1px; margin-top:6px; }"
-        "QLabel#fieldLabel { color:#7f95b5; font-size:10px; font-weight:600; }"
-        "QLabel#engineReady { background:#0c1f18; color:#3ddc97; border:1px solid #1a3d30; border-radius:8px; padding:10px; font-weight:700; letter-spacing:1px; }"
-        "QLabel#foot { color:#4d617d; font-size:10px; }"
-        "QLabel#targetBar { background:#0a1220; color:#00e5ff; border:1px solid #1a2f4d; border-radius:8px; padding:10px; font-weight:700; letter-spacing:1px; }"
-        "QLabel#statusLine { color:#7f95b5; font-size:11px; }"
-        "QPushButton { background:#152238; color:#e8eef7; border:1px solid #3a5a82; border-radius:10px; text-align:left; padding:8px 14px; min-height:36px; font-weight:600; }"
-        "QPushButton:hover { border-color:#00e5ff; background:#1a2f4d; color:#ffffff; }"
-        "QPushButton:disabled { color:#5a6d88; background:#0a1018; border-color:#152033; }"
+        "QMainWindow { background:#090c12; }"
+        "QFrame#sidebar { background:rgba(15,20,32,230); border-right:1px solid rgba(148,163,184,36); }"
+        "QFrame#logoBox { background:#0d1524; border:1px solid rgba(56,189,248,40); border-radius:12px; padding:6px 8px 8px 8px; }"
+        "QLabel#sideTitle { color:#00e5ff; font-size:13px; font-weight:700; letter-spacing:0.5px; }"
+        "QLabel#sideSub { color:#64748b; font-size:9px; letter-spacing:0.8px; }"
+        "QLabel#section { color:#64748b; font-size:9px; font-weight:700; letter-spacing:0.9px; margin-top:4px; margin-bottom:2px; }"
+        "QLabel#fieldLabel { color:#94a3b8; font-size:10px; font-weight:600; }"
+        "QLabel#engineReady { background:rgba(16,185,129,28); color:#6ee7b7; border:1px solid rgba(16,185,129,50); border-radius:6px; padding:6px 8px; font-weight:700; font-size:11px; letter-spacing:0.6px; }"
+        "QLabel#foot { color:#64748b; font-size:9px; }"
+        "QLabel#targetBar { background:#0a1220; color:#00e5ff; border:1px solid rgba(56,189,248,55); border-radius:8px; padding:8px 12px; font-weight:700; letter-spacing:0.5px; font-size:12px; }"
+        "QLabel#statusLine { color:#94a3b8; font-size:11px; }"
+        "QPushButton { background:#182032; color:#f1f5f9; border:1px solid rgba(148,163,184,36); border-radius:6px; text-align:left; padding:4px 10px; min-height:26px; max-height:32px; font-weight:600; font-size:12px; }"
+        "QPushButton:hover { border-color:rgba(56,189,248,140); background:#1f2940; color:#ffffff; }"
+        "QPushButton:disabled { color:#64748b; background:#0a1018; border-color:rgba(148,163,184,20); }"
         "QPushButton:pressed { background:#00e5ff; color:#061018; }"
-        "QPushButton:focus { border-color:#00e5ff; outline: none; }"
-        "QComboBox { background:#0f1828; color:#d5e3f7; border:1px solid #243652; border-radius:8px; padding:6px 10px; }"
-        "QComboBox QAbstractItemView { background:#0f1828; color:#d5e3f7; selection-background-color:#1e3a5f; }"
-        "QTabWidget::pane { border:1px solid #1a2a40; border-radius:10px; background:#080e18; }"
-        "QTabBar::tab { background:#0a101c; color:#7f95b5; padding:10px 16px; margin-right:2px; border-top-left-radius:8px; border-top-right-radius:8px; }"
-        "QTabBar::tab:selected { background:#121c2e; color:#e8eef7; }"
+        "QPushButton:focus { border-color:#00e5ff; outline:none; }"
+        "QComboBox { background:#111622; color:#f1f5f9; border:1px solid rgba(148,163,184,36); border-radius:6px; padding:3px 8px; min-height:24px; max-height:30px; font-size:12px; }"
+        "QComboBox QAbstractItemView { background:#111622; color:#f1f5f9; selection-background-color:#1e3a5f; }"
+        "QTabWidget::pane { border:1px solid rgba(148,163,184,36); border-radius:8px; background:#111622; }"
+        "QTabBar::tab { background:#0a101c; color:#94a3b8; padding:6px 12px; margin-right:2px; border-top-left-radius:6px; border-top-right-radius:6px; font-size:12px; min-height:22px; }"
+        "QTabBar::tab:selected { background:#182032; color:#f1f5f9; border-bottom:2px solid #00e5ff; }"
         "QTabBar::tab:hover { color:#00e5ff; }"
-        "QTextEdit { background:#080e18; color:#c5d4e8; border:none; font-family:Consolas,'Cascadia Mono',monospace; font-size:12px; padding:8px; }"
-        "QLineEdit { background:#0f1828; color:#e8eef7; border:1px solid #243652; border-radius:6px; padding:6px; }"
-        "QProgressBar { background:#121a2b; border:none; }"
-        "QProgressBar::chunk { background:#00e5ff; }"
+        "QTextEdit { background:#07090e; color:#c5d4e8; border:none; font-family:Consolas,'Cascadia Mono',monospace; font-size:12px; padding:8px; }"
+        "QLineEdit { background:#111622; color:#f1f5f9; border:1px solid rgba(148,163,184,36); border-radius:6px; padding:4px 8px; min-height:24px; max-height:30px; font-size:12px; }"
+        "QProgressBar { background:#1e293b; border:none; min-height:4px; max-height:6px; border-radius:3px; }"
+        "QProgressBar::chunk { background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #3b82f6,stop:1 #00e5ff); border-radius:3px; }"
         "QScrollArea { background:transparent; border:none; }"
     ));
 }

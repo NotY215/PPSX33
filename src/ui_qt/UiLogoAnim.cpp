@@ -6,7 +6,7 @@
 #include <QPaintEvent>
 
 UiLogoAnim::UiLogoAnim(QWidget* parent) : QWidget(parent) {
-    setTileSize(96);
+    setTileSize(72);
     m_timer = new QTimer(this);
     m_timer->setInterval(33); /* ~30 FPS — smoother and cheaper than 16ms */
     connect(m_timer, &QTimer::timeout, this, &UiLogoAnim::tick);
