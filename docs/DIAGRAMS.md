@@ -1,94 +1,74 @@
-# PPSX33 diagram index
+# PPSX33 Diagram Index
 
-Project site: [https://ppsx33.xo.je/](https://ppsx33.xo.je/)
+**Project:** [PPSX33](https://ppsx33.xo.je/)  
+**Repository:** [NotY215/PPSX33](https://github.com/NotY215/PPSX33)
 
-Primary diagrams live in [ARCHITECTURE.md](ARCHITECTURE.md). This index lists **supported text-diagram formats** used or accepted in PPSX33 docs so contributors can render them offline or via [Kroki](https://kroki.io/).
+The primary implementation diagrams are maintained in [ARCHITECTURE.md](ARCHITECTURE.md). The asset/archive parsing flow is documented in [ASSET_PARSING.md](ASSET_PARSING.md).
 
-## Languages in use
+PPSX33 is a **PlayStation 3 to native Windows recompiler**. Diagrams must show code analysis/lifting and native build/runtime integration. Do not label the project as a PS3 emulator or depict a full hardware-emulation pipeline.
 
-| Language | Typical use in PPSX33 docs |
-| --- | --- |
-| **Mermaid** | Flowcharts, sequence, C4-style context/container (GitHub-native) |
-| **PlantUML** | C4, activity, component |
-| **D2** | Clean container topology |
-| **Graphviz (DOT)** | Dependency graphs |
-| **flowchart.js** | Simple browser flows |
-| **js-sequence-diagrams** | Lightweight sequences |
-| **Ditaa** | ASCII boxes → PNG |
-| **WaveDrom** | Timing / handshake sketches |
-| **Vega / Vega-Lite** | Metrics charts (lift coverage, frame stats) |
-| **ZenUML** | Alternate sequence syntax |
-| **Kroki** | Unified render backend for many of the above |
-| **blockdiag / seqdiag / actdiag / nwdiag** | Python-diag family |
-| **Nomnoml** | UML-ish structure |
-| **Markmap** | Mind-map of roadmap phases |
-| **Svgbob** | ASCII art → SVG |
-| **C4-PlantUML** | Formal C4 model |
+## Diagram formats
 
-## Example Graphviz (module dependency sketch)
+| Format | Intended use |
+|---|---|
+| **Mermaid** | GitHub-rendered flowcharts, sequences, state and architecture diagrams |
+| **PlantUML** | Component, activity and sequence diagrams |
+| **Graphviz (DOT)** | Dependency and data-flow graphs |
+| **D2** | Architecture and container topology |
+| **Vega / Vega-Lite** | Measured metrics and charts; label illustrative data clearly |
+| **WaveDrom** | Timing and handshake sketches |
+| **Markmap** | Roadmap and documentation maps |
+| **Kroki** | Optional rendering service for supported text diagram formats |
+
+Other text-diagram tools may be used where useful, but Mermaid should be preferred for diagrams intended to render directly on GitHub.
+
+## Recompiler pipeline (Graphviz)
 
 ```dot
-digraph ppsx33 {
+digraph ppsx33_recompiler {
   rankdir=LR;
-  gui [label="PS3Recomp GUI"];
-  core [label="ps3core"];
-  rt [label="ps3rt"];
-  game [label="Game EXE"];
-  gui -> core;
-  core -> game;
-  game -> rt;
+  input [label="Supported PS3 ELF / game input"];
+  host [label="PPSX33 Qt 6 host"];
+  core [label="ps3core.dll\nanalysis + PPU lifting"];
+  generated [label="Generated native project"];
+  compiler [label="MSVC compiler / linker"];
+  exe [label="Native Windows game executable"];
+  runtime [label="ps3rt.dll\nHLE + processor + RSX + media"];
+  graphics [label="OpenGL 4.5 / DirectX 11"];
+  input -> host -> core -> generated -> compiler -> exe -> runtime -> graphics;
 }
 ```
 
-## Example Markmap (roadmap outline)
+## Asset lookup and PSARC flow (Mermaid)
 
-```markmap
-# PPSX33
-## Phase 0 Baseline
-## Phase 1 PPU trust
-## Phase 2 Runtime
-## Phase 3 SPU
-## Phase 4 RSX
-## Phase 5 HLE measured
-## Phase 6 Optimization
+```mermaid
+flowchart TD
+  Boot[Runtime starts] --> Root[Resolve game root]
+  Root --> Scan[Scan for .psarc archives]
+  Scan --> Header[Validate PSAR header and read TOC]
+  Header --> Manifest[Read entry-0 filename manifest]
+  Manifest --> Names[Associate names with TOC entries]
+  Names --> Index[Keep archive and entry metadata]
+  Guest[cellFs open request] --> HostPath[Try mapped host file first]
+  HostPath -->|not found| Match[Normalize guest path and match PSARC entry]
+  Index --> Match
+  Match --> VFD[Create virtual archive file handle]
+  VFD --> Cache[Read/decompress requested block into cache]
+  Cache --> GuestMem[Copy requested bytes into guest memory]
 ```
 
-## Example Vega-Lite (placeholder metric)
+## Rendering guidance
 
-```json
-{
-  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-  "description": "Illustrative only — replace with real lift metrics",
-  "data": { "values": [
-    {"area": "PPU lift", "pct": 70},
-    {"area": "LV2 HLE", "pct": 40},
-    {"area": "RSX title", "pct": 15},
-    {"area": "SPU", "pct": 35}
-  ]},
-  "mark": "bar",
-  "encoding": {
-    "x": {"field": "area", "type": "nominal"},
-    "y": {"field": "pct", "type": "quantitative"}
-  }
-}
-```
+1. Prefer Mermaid for GitHub-visible documentation.
+2. Keep source diagrams in Markdown code fences; avoid committing rendered binary images unless a generated asset is required.
+3. Label incomplete paths as **partial**, **baseline**, or **planned** as appropriate.
+4. Do not use lift percentage as a game compatibility or playability metric.
+5. Distinguish guest-authored output from diagnostic/assist rendering.
+6. Cross-check implementation claims against the current source and [ROADMAP.md](../ROADMAP.md).
 
-## Example Svgbob
+## Related documents
 
-```svgbob
-    +--------+     +---------+     +-------+
-    |  ELF   |---->|  Lifter |---->|  EXE  |
-    +--------+     +---------+     +---+---+
-                                       |
-                                       v
-                                   +-------+
-                                   | ps3rt |
-                                   +-------+
-```
-
-## Rendering tips
-
-1. Prefer **Mermaid** in GitHub-visible markdown for zero-tool browsing.
-2. Keep PlantUML/D2/DOT sources in the same markdown fenced blocks for Kroki/CI.
-3. Do not paste large binary SVG dumps; keep diagram **source** in-repo.
-4. When a diagram claims a feature is “done”, cross-check [ROADMAP.md](../ROADMAP.md) status tables.
+- [ARCHITECTURE.md](ARCHITECTURE.md)
+- [ASSET_PARSING.md](ASSET_PARSING.md)
+- [ROADMAP.md](../ROADMAP.md)
+- [STRUCTURE.md](../STRUCTURE.md)
