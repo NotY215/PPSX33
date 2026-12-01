@@ -743,6 +743,33 @@ static void psarc_scan_game_root() {
     for (auto& a : g_psarcs) total_ents += a.entries.size();
     ps3rt_log("[fs] XX-J asset scan done root=%s  psarcs=%zu  entries=%zu\n",
               g_game_root, g_psarcs.size(), total_ents);
+    /* Real-asset stream probe: resolve GOW-style WAD/TS leaves against TOC names */
+    {
+        static const char* probes[] = {
+            "BAS100.WAD", "/WAD/PS3_BE/BAS100.WAD", "PS3_BE/BAS100.WAD", "BAS100.TS", nullptr
+        };
+        for (int pi = 0; probes[pi]; ++pi) {
+            const char* guest = probes[pi];
+            const char* leaf = guest;
+            for (const char* q = guest; *q; ++q)
+                if (*q == '/' || *q == '\\') leaf = q + 1;
+            int hit = 0;
+            for (int ai = 0; ai < (int)g_psarcs.size() && !hit; ++ai) {
+                auto& arc = g_psarcs[ai];
+                for (int ei = 0; ei < (int)arc.entries.size(); ++ei) {
+                    auto& e = arc.entries[ei];
+                    if (e.name.empty() || e.name == "(names)") continue;
+                    if (!psarc_entry_match(e.name, guest, leaf)) continue;
+                    ps3rt_log("[psarc] stream probe OK path=\"%s\" -> \"%s\" usize=%llu from %s\n",
+                              guest, e.name.c_str(), (unsigned long long)e.uncompressed, arc.path.c_str());
+                    hit = 1;
+                    break;
+                }
+            }
+            if (!hit)
+                ps3rt_log("[psarc] stream probe MISS path=\"%s\"\n", guest);
+        }
+    }
 }
 
 // ---------------- cellFs ----------------
