@@ -4,198 +4,135 @@
 **Repository:** [NotY215/PPSX33](https://github.com/NotY215/PPSX33)  
 **Diagram index:** [DIAGRAMS.md](DIAGRAMS.md)
 
-Intended architecture for the static recompiler and host runtime. Diagram sources use Mermaid, PlantUML, D2, Graphviz, seqdiag, blockdiag, Nomnoml, WaveDrom, Markmap, Svgbob, Vega-Lite, and C4 (see DIAGRAMS.md). Status labels are engineering targets, not playability claims.
+This document describes the current native Windows recompiler and runtime architecture. Diagrams are explanatory views of the implementation; they do not imply complete PS3 compatibility.
 
 ## 1. System context
 
 ```mermaid
 flowchart LR
-  User[User with decrypted ELF] --> GUI[PS3Recomp GUI]
-  GUI --> Core[ps3core lifter]
-  Core --> Game[Generated game EXE]
-  Game --> RT[ps3rt.dll]
-  RT --> Vulkan[Vulkan]
-  Core --> MSVC[MSVC cl/link]
+  User[User with supported decrypted ELF] --> Host[PPSX33 Qt 6 host]
+  Host --> Core[ps3core.dll]
+  Core --> Build[Generated project and game EXE]
+  Build --> Runtime[ps3rt.dll]
+  Runtime --> GL[OpenGL 4.5 default]
+  Runtime --> DX[DirectX 11 secondary]
+  Core --> Toolchain[MSVC compiler and linker]
 ```
 
 ```plantuml
 @startuml
 actor User
-User --> (Load ELF)
+User --> (Load supported ELF)
 User --> (Lift)
 User --> (Build)
-(Build) --> (Game EXE)
-(Game EXE) --> (ps3rt)
-(ps3rt) --> (Vulkan)
+(Build) --> (Generated game EXE)
+(Generated game EXE) --> (ps3rt.dll)
+(ps3rt.dll) --> (OpenGL 4.5)
+(ps3rt.dll) --> (DirectX 11)
 @enduml
 ```
 
-## 2. Containers
+## 2. Main components
 
-```mermaid
-flowchart TB
-  subgraph HostTools
-    GUI[PS3Recomp.exe]
-    CORE[ps3core.dll]
-    CLI[ps3_cli.exe]
-  end
-  subgraph Runtime
-    RT[ps3rt.dll]
-  end
-  subgraph PerGame
-    EXE[Game.exe]
-    IMG[guest_image.bin]
-  end
-  GUI --> CORE
-  CORE --> EXE
-  EXE --> RT
-  EXE --> IMG
-```
+| Component | Responsibility |
+|---|---|
+| `PPSX33.exe` | Qt 6 desktop host application and project workflow |
+| `ps3core.dll` | ELF loading, analysis, PPU lifting and project/build support |
+| Generated game executable | Native Windows executable containing generated guest-code integration |
+| `ps3rt.dll` | Unified guest runtime, HLE, processor support, RSX/FIFO, presentation and audio |
+| `Modify.exe` | Per-game graphics API, quality, keymap and launch settings |
+| `ps3rt.lib` | Runtime import library used by generated game builds |
 
-```d2
-gui: PS3Recomp.exe
-core: ps3core.dll
-rt: ps3rt.dll
-game: Game EXE
-gui -> core: lift/build
-core -> game: emit
-game -> rt: link/load
-```
+The current build produces one unified runtime DLL. The older split `api`, `rsx`, `render`, and `resolution` runtime module layout is not the active design.
 
-## 3. Pipeline
+## 3. Build and execution pipeline
 
 ```mermaid
 sequenceDiagram
   participant U as User
-  participant G as GUI
-  participant C as ps3core
+  participant H as PPSX33 Qt host
+  participant C as ps3core.dll
   participant M as MSVC
   participant E as Game EXE
-  participant R as ps3rt
-  U->>G: Load decrypted ELF
-  G->>C: Decompile / lift
-  G->>M: Build project
-  M->>E: Link with ps3rt.lib
-  E->>R: Init + ppu_run
-  R->>R: LV2 / PRX / RSX / SPU
-```
-
-```seqdiag
-seqdiag {
-  GUI -> ps3core [label = "lift"];
-  GUI -> MSVC [label = "build"];
-  MSVC -> Game [label = "link"];
-  Game -> ps3rt [label = "run"];
-}
+  participant R as ps3rt.dll
+  U->>H: Load supported decrypted ELF
+  H->>C: Analyze and lift
+  H->>M: Build generated project
+  M->>E: Link generated code with ps3rt.lib
+  E->>R: Initialize runtime and execute guest code
+  R->>R: LV2 / PRX / SPU / RSX / audio / filesystem
 ```
 
 ## 4. Runtime layers
 
 ```mermaid
 flowchart TB
-  PPU[PPU chunks] --> MEM[Guest memory]
+  PPU[Translated PPU code] --> MEM[Guest memory]
   PPU --> LV2[LV2 HLE]
-  PPU --> PRX[PRX/NID]
+  PPU --> PRX[PRX / NID services]
   PRX --> LIB[cell* services]
-  GCM[GCM FIFO] --> RSX[RSX decode]
-  RSX --> Vulkan[Vulkan present]
-  SPU[SPU/MFC] --> MEM
-  LIB --> PAD[Pad]
+  SPU[SPU interpreter and MFC] --> MEM
+  FIFO[GCM control and FIFO] --> RSX[RSX method and surface handling]
+  RSX --> SW[Limited software raster path]
+  SW --> SURFACE[Guest RGBA color surface]
+  SURFACE --> GL[OpenGL 4.5 presentation]
+  SURFACE --> DX[DirectX 11 presentation]
+  LIB --> PAD[Controller / pad]
   LIB --> AUD[Audio]
-  LIB --> FS[Filesystem]
+  LIB --> FS[Filesystem / PSARC]
 ```
 
-```blockdiag
-blockdiag {
-  group guest { PPU; MEM; FIFO; SPU; }
-  group hle { LV2; PRX; }
-  group host { Vulkan; Audio; Pad; }
-  PPU -> LV2; PPU -> PRX; FIFO -> Vulkan;
-}
-```
+## 5. Graphics backend behavior
 
-```nomnoml
-[PPU] -> [LV2]
-[PPU] -> [PRX]
-[FIFO] -> [RSX]
-[RSX] -> [Vulkan]
-```
+OpenGL 4.5 is the default runtime backend. It creates a WGL context, accepts guest RGBA surface data, uploads it to a texture, draws the presentation surface with GLSL, and swaps the window buffers.
 
-## 5. RSX path
+DirectX 11 is the selectable secondary backend. It creates a D3D11 device and DXGI swap chain, uploads guest RGBA data through a staging texture, and presents through the swap chain. The current source describes this as a baseline presentation path; it is not evidence of complete RSX rendering parity with OpenGL.
+
+The backends are implementation choices beneath the same runtime interface. They do not change the guest PPU, HLE, filesystem, or audio architecture.
+
+## 6. RSX/FIFO path
 
 ```mermaid
 flowchart LR
-  PUT[Control PUT/GET] --> FIFO[FIFO RAM]
-  FIFO --> DEC[Methods]
-  DEC --> DRAW[Draw/Clear]
-  DRAW --> PRESENT[Present]
-  INJ[Boot assist] -.->|probe only| FIFO
+  Control[Guest PUT / GET control] --> FIFO[FIFO memory]
+  FIFO --> Decode[Method decoding]
+  Decode --> Surface[Surface and draw state]
+  Surface --> Raster[Supported software raster operations]
+  Raster --> Guest[Guest color surface]
+  Guest --> Backend{Selected backend}
+  Backend --> GL[OpenGL 4.5]
+  Backend --> DX[DirectX 11]
+  Assist[Diagnostic assist] -.-> Present[Host presentation]
 ```
 
-**Invariant:** assist draws prove host path only; title PUT + shaders required for real scenes.
+**Correctness invariant:** a diagnostic or assist draw can demonstrate that the host presentation path is alive. It does not prove that guest-authored geometry, shaders, textures, or a complete title render correctly.
 
-## 6. Trust boundaries
+## 7. Trust boundaries
 
-```mermaid
-flowchart LR
-  A[Lift count] -.->|≠| B[Correct semantics]
-  C[methods>0] -.->|maybe| D[Inject]
-  E[Visible window] -.->|≠| F[Title mesh]
-```
+- PPU decode/lift counts do not prove semantic equivalence.
+- Successful compilation does not prove runtime correctness.
+- A visible window or clear color does not prove guest graphics correctness.
+- A guest RGBA upload does not prove complete RSX command or shader support.
+- Game compatibility requires reproducible end-to-end testing under stated conditions.
 
-```wavedrom
-{ signal: [
-  { name: "PC", wave: "x3.4.5.x", data: ["chunk","import","recover"] },
-  { name: "PUT", wave: "0.1..1.0" },
-  { name: "flip", wave: "0.1.0.1.0" }
-]}
-```
-
-## 7. Build artifacts
+## 8. Build artifacts
 
 | Artifact | Role |
-| --- | --- |
-| PS3Recomp.exe | GUI |
-| ps3core.dll | ELF / lift / project |
-| ps3rt.dll | Runtime HLE + RSX |
-| ppsx33-logo.ico | App + UI + optional game icon |
-| guest_image.bin | Guest memory |
+|---|---|
+| `PPSX33.exe` | Qt 6 host application |
+| `ps3core.dll` | Host-side core and lifting support |
+| `ps3rt.dll` | Unified game runtime |
+| `ps3rt.lib` | Runtime import library |
+| `Modify.exe` | Per-game configuration and launcher |
+| `runtime/` | Runtime headers staged for generated projects |
+| `guest_image.bin` | Guest memory image when generated by the project workflow |
 
-```dot
-digraph {
-  gui -> core; core -> game; game -> rt;
-}
-```
+The root `CMakeLists.txt` is the authoritative build definition. Build output is staged under `build/dist/` by the current CMake configuration.
 
-```markmap
-# PPSX33
-## Tools
-### GUI
-### ps3core
-## Runtime
-### PPU
-### RSX
-### SPU
-## Output
-### Game EXE
-```
+## 9. Related
 
-```svgbob
- ELF --> Lifter --> EXE
-                 |
-                 v
-               ps3rt
-```
-
-## 8. Related
-
-- [https://ppsx33.xo.je/](https://ppsx33.xo.je/)
 - [ROADMAP.md](../ROADMAP.md)
-- [DIAGRAMS.md](DIAGRAMS.md)
+- [STRUCTURE.md](../STRUCTURE.md)
 - [ENGINEERING.md](../ENGINEERING.md)
+- [DIAGRAMS.md](DIAGRAMS.md)
 - [README.md](../README.md)
-
-
-## Host ship layout
-
-`build/dist/`: `PS3Recomp.exe`, `ps3rt.dll`, `ps3rt.lib`, `vulkan-1.dll` together. `dist/runtime/` = headers only.
