@@ -4,6 +4,13 @@ Official PPSX33 project page: [https://ppsx33.xo.je/](https://ppsx33.xo.je/)
 
 This directory contains release documentation for PPSX33. Check the project page or an official release entry for published downloads. A release note is not, by itself, evidence that a downloadable build has been packaged, tested, or published.
 
+
+## PPSX33 Alpha 1.1.0
+
+[Read the Alpha 1.1.0 release notes](PPSX33-Alpha-1.1.0.md).
+
+Alpha 1.1.0 documents the transition from the Vulkan-first modular runtime to the unified `ps3rt.dll`, with OpenGL 4.5 as the default graphics backend and DirectX 11 as the selectable secondary backend. It also summarizes RSX presentation, Modify.exe, filesystem/PSARC, audio/video and processor/HLE development, along with the remaining experimental limitations.
+
 ## PPSX33 Alpha 1.0.4
 
 [Read the Alpha 1.0.4 release notes](PPSX33-Alpha-1.0.4.md).
