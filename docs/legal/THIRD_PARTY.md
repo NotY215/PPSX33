@@ -2,26 +2,26 @@
 
 PPSX33 uses or references the following categories of third-party material. This document is informational; each component remains under its own license.
 
-## Build & host toolchains
+## Build and host toolchains
 
 - Microsoft Visual C++ / Windows SDK (user-installed)
-- .NET (for the WinForms GUI when not self-contained)
+- Qt 6 Widgets
 - CMake
 
-## Optional / planned backends
+## Graphics and runtime dependencies
 
-- Direct3D 11 / DXGI (Windows)
-- OpenGL / WGL / GLX (future)
-- Vulkan (future)
-- XAudio2 (default audio)
-- SDL2 / Cubeb (future audio drivers)
+- **OpenGL 4.5** through the Windows OpenGL/WGL interfaces (default graphics backend).
+- **Direct3D 11 / DXGI** (selectable secondary graphics backend).
+- **XAudio2** and Windows audio libraries used by the runtime.
 
-## Documentation & process
+Both graphics backends are compiled into the unified `ps3rt.dll`. The game package does not require a separately staged graphics API loader from this project.
 
-External documentation sites (Microsoft Learn, Khronos, etc.) are referenced for APIs; no proprietary text is redistributed.
+## Documentation and process
+
+External documentation sites (Microsoft Learn, Khronos, and relevant API documentation) are referenced for APIs; no proprietary text is redistributed.
 
 ## Game data
 
-No game binaries, keys, or copyrighted assets are included in this repository. Users supply their own lawfully obtained decrypted ELFs and related files.
+No game binaries, keys, or copyrighted assets are included in this repository. Users supply their own lawfully obtained input files and related game data.
 
-See also `docs/legal/NOTICE` and the root `LICENSE`.
+See also [NOTICE](NOTICE) and the root [LICENSE](../../LICENSE).
