@@ -1,66 +1,74 @@
 # PPSX33 roadmap
 
 **Current host version:** 1.1.0-Alpha  
+**Last reviewed:** 2026-12-01
 
-Primary goal: **full PS3 → native Windows recompilation** (lift + HLE + RSX host path). Not every title is playable yet.
+Primary goal: **full PS3 → native Windows recompilation** (PPU lift + HLE + RSX host path). Not every title is playable yet.
 
-## Done (recent)
+## Current rendering architecture
 
-| Vulkan backend removed | Replaced by DirectX 11 + OpenGL 4.5 only |
-| PSARC manifest data_off fix | Absolute TOC offset + robust name inflate (# verify in log) |
+PPSX33 currently supports two selectable Windows rendering backends, both compiled into the unified `ps3rt.dll`:
 
+| Backend | Role | Current state |
+|---|---|---|
+| **OpenGL 4.5** | Default | WGL presentation path; guest RGBA upload and GLSL textured presentation |
+| **DirectX 11** | Secondary | D3D11 device/swap chain; guest RGBA staging upload and back-buffer presentation |
+
+Backend selection is performed by the per-game `Modify.exe` application or the runtime command-line option. The runtime defaults to OpenGL when no API option is supplied. The old separate runtime DLL layout is not the current architecture.
+
+## Done / present in the current tree
 
 | Item | Notes |
-|------|--------|
-| Qt6 host UI | Replaces former C# UI |
-| Unified `ps3rt.dll` | No modular api/rsx/render/resolution split; no `-render` workbench |
-| OpenGL 4.5 present | Clear + guest RGBA staging; 720×576 default |
-| GCM flip/label + control GET@+8 | Display buffer → present color |
-| FIFO drain/publish + method classify | Jump/call/return walk |
-| Dispatch sink | Method → surface/viewport/flip → present queue |
-| cellAudio ring parity | GetPortConfig + guest ring pull → XAudio2 |
-| Sticky island table | Shared `ppu_island_table.h` + soft-continue re-rank |
-| Version resource + game EXE icon | CMD/console `-version` |
-| Shader **bind** path | VP/FP offset track; SPIR-V program body still planned |
-| Software raster (`src/RSX/sw`) | Guest VA0 triangles + tex0 sample → color surface; OpenGL presents frames |
-| OpenGL 4.5 guest present | WGL compatibility + GLSL blit; continuous pump when color_offset set |
-
-| cellFs PSARC virtual-open wiring | Manifest names → entries[1..]; WAD/PS3_BE strip; ps3rt.dll query exports |
-| texture_stream + present_host | Shared tex bind + unified GL/VK color present helpers |
+|---|---|
+| Qt 6 host UI | Native C++ Widgets application |
+| Unified `ps3rt.dll` | Runtime HLE, PPU/SPU support, RSX and host graphics presentation are built together |
+| OpenGL 4.5 backend | Default backend; WGL context and guest RGBA presentation path |
+| DirectX 11 backend | Selectable backend; D3D11 device, swap chain and guest RGBA upload path |
+| Backend selection | `-api=opengl` / `-api=dx11`; OpenGL default |
+| Modify.exe | Per-game API, quality, controller keymap and launch controls |
+| RSX FIFO processing | FIFO drain, method classification and dispatch path |
+| GCM presentation path | Flip/label and guest color-surface presentation plumbing |
+| Software raster baseline | Limited guest VA0 triangle path with texture-unit-0 support |
+| PSARC support | Parser, VFS integration and compressed-block support are present in the source tree |
+| Audio runtime | cellAudio path with Windows audio integration |
 
 ## In progress
 
 | Item | Notes |
-|------|--------|
-| Title FIFO geometry | Expand multi-attr / indexed draws on top of sw-rast |
-| # tex_stream non-zero binds | Drive NV4097 offsets into SW + both backends |
-| # present_host both backends | GL path live; VK path present when instance OK |
-| Sticky recovery under GOW load | Re-test after full patch set |
-| SPIR-V from guest ucode | Bind ready; compiler path next |
-| DirectX 11 present path | Guest RGBA upload + swap chain (#) |
+|---|---|
+| Title FIFO geometry | Expand multi-attribute and indexed draw handling on top of the current software raster path |
+| Texture-stream coverage | Expand NV4097 texture method, offset, format and binding handling for the software rasterizer and both host backends |
+| DirectX 11 presentation parity | Extend beyond the current guest RGBA staging/copy baseline |
+| RSX method coverage | Implement and validate additional title-used methods and surface state |
+| Guest shader execution | Complete shader decoding, translation, binding and execution behavior |
+| Sticky recovery under game load | Re-test recovery behavior against current game logs and patch sets |
+| SPU / SPURS depth | Expand interpreter, MFC and job-system compatibility based on title evidence |
 
 ## Planned
 
 | Item | Notes |
-|------|--------|
-| Fullscreen SPIR-V blit pipeline | Roadmap carry-over |
-| Deeper cellGcmSys / sysutil | Title-driven |
-| SPU / SPURS depth | Job assist exists; expand as needed |
-| Deeper texture/format decode | Map NV4097 tex methods into sw + GL paths |
+|---|---|
+| Full RSX draw pipeline | Broader geometry, vertex attributes, indexed draws, state and raster behavior |
+| Complete texture/format handling | Expand guest format conversion, pitch, swizzle and texture binding |
+| Deeper cellGcmSys / sysutil coverage | Driven by title traces and reproducible failures |
+| Broader end-to-end validation | Build, launch, guest execution, graphics, audio and input tested together |
 
 ## Non-goals
 
-- Shipping decryption keys or EBOOT decryptors  
-- Bulk import of third-party emulator trees into the product tree  
-- Claiming “playable” from lift success alone  
+- Shipping decryption keys or EBOOT decryptors.
+- Bulk import of third-party emulator trees into the product tree.
+- Claiming “playable” from lift success, window creation, or diagnostic rendering alone.
 
 ## Testing policy
 
-Apply the full post-analysis patch series, then validate end-to-end (host build → game build → run log).
+Apply the complete relevant patch set, then validate end-to-end: host build → game build → runtime launch → inspect the resulting log and actual guest behavior. Record the backend and quality setting used. Do not claim a test passed unless it was run.
 
 ## Per-game Modify.exe
 
-API (OpenGL/DX11 1.1 / OpenGL 4.5), quality (720/560/480), and play unlock are controlled by **Modify.exe** next to the game EXE — not the main UI.
+The prebuilt Qt 6 `Modify.exe` is shipped next to each game executable. It selects:
 
-## Modify.exe
-Prebuilt Qt6 tool (same Qt as host). Discovers tagged game EXE, edits `keymap.json`, launches with `-nogui -api= -h=`.
+- Graphics backend: DirectX 11 or OpenGL 4.5.
+- Quality height: 480, 560, or 720 (width remains 720).
+- Controller bindings stored in `keymap.json`.
+
+The runtime accepts `-nogui`, `-api=dx11` or `-api=opengl`, and `-h=` quality arguments. OpenGL is the default when no API option is specified.
