@@ -16,6 +16,7 @@
   <a href="ROADMAP.md">🧭 Roadmap</a> ·
   <a href="docs/ARCHITECTURE.md">🏗️ Architecture</a> ·
   <a href="docs/DIAGRAMS.md">📊 Diagrams</a> ·
+  <a href="docs/ASSET_PARSING.md">📦 Asset parsing</a> ·
   <a href="ENGINEERING.md">📐 Engineering</a> ·
   <a href="docs/DEVELOPER_GUIDE.md">🛠️ Developer guide</a> ·
   <a href="AIFIAR.md">🧭 AIFIAR (AI workflow)</a> ·
@@ -82,12 +83,11 @@ PPSX33 is being developed toward full recompilation. These statuses describe imp
 
 ### Host graphics (current)
 
-- **Default:** OpenGL 4.5 (dynamic `d3d11 (system)` load; CMake copies DLL into `dist/`).
-- **Secondary:** OpenGL 4.5 (guest present + shader blit live).
-- **# Texture stream / present_host:** shared NV4097 offset tracking and unified GL+VK color present (`src/RSX/texture_stream`, `src/RSX/present_host`).
-- **PSARC virtual open:** cellFs path in `assets.cpp`; query exports on **ps3rt.dll**.
-- **Removed:** Direct3D 11 backend and DX11 dependencies.
-- **Present path:** Dedicated HWND pump thread so the game window stays responsive during boot HLE; PPU thread does not block on `vkQueuePresent`.
+- **Default:** OpenGL 4.5.
+- **Secondary:** DirectX 11.
+- **Runtime:** Both backends are compiled into the unified `ps3rt.dll`.
+- **RSX presentation:** Shared guest color-surface presentation path; full guest RSX command and shader coverage remains in progress.
+- **PSARC virtual open:** CellFs path in `src/core/assets.cpp`; archive discovery, TOC indexing, path matching and cached block reads are documented in [Asset Parsing](docs/ASSET_PARSING.md).
 
 **Legend:** 🟢 implemented baseline · 🟡 partial or under active development · 🔴 not established / major work remains
 
@@ -136,7 +136,7 @@ flowchart LR
   ELF[Decrypted ELF] --> Lift[PPU lift]
   Lift --> Build[MSVC game EXE]
   Build --> RT[ps3rt runtime]
-  RT --> VK[OpenGL 4.5 present]
+  RT --> GL[OpenGL 4.5 default]\n  RT --> DX[DirectX 11 secondary]
 ```
 
 ## 🧩 Why this is difficult
@@ -163,7 +163,7 @@ PPSX33/
 ├── src/
 │   ├── core/              # ELF loaders, VFS, memory, HLE kernel
 │   ├── processor/PPU|SPU  # Lift, run headers, SPU interpreter
-│   ├── RSX/               # Graphics pipeline + OpenGL 4.5 (OpenGL secondary); texture_stream + present_host (#)
+│   ├── RSX/               # RSX/FIFO and OpenGL 4.5 + DirectX 11 presentation backends
 │   ├── games-stuff/       # Audio + Video subsystems
 │   ├── UI/                # Qt Widgets GUI
 │   └── cli/               # CLI tooling
@@ -198,8 +198,8 @@ These are the current minimums for opening the game window and clearing/presenti
 | Component | Requirement |
 | --- | --- |
 | Operating system | 64-bit Windows 10 or later |
-| GPU | A driver exposing **OpenGL 4.5** or **OpenGL 4.5** |
-| DirectX11 loader | `d3d11 (system)` beside the generated game executable when using DirectX11 |
+| GPU | A driver exposing **OpenGL 4.5** or **Direct3D 11** support |
+| DirectX 11 | A Windows graphics driver supporting Direct3D 11 when using the secondary backend |
 | Display output | Fixed **720×560 (560p)** host present for the current path |
 | Monitor | A physical display of **720×576** or higher is recommended |
 | VRAM | Enough for a 560p swapchain and staging buffers; typically **1 GB or more usable** |
@@ -313,7 +313,7 @@ See [LICENSE](LICENSE) for the project's license. Third-party components, header
 
 
 ## Per-game Modify.exe
-API (OpenGL 4.5 / OpenGL 4.5), quality (720/560/480), and play unlock are controlled by **Modify.exe** next to the game EXE — not the main UI.
+API (OpenGL 4.5 / DirectX 11), quality (720/560/480), and play unlock are controlled by **Modify.exe** next to the game EXE — not the main UI.
 
 
 ### Game package workflow
