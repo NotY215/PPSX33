@@ -128,41 +128,34 @@ See [game coverage records](games/README.md), [GOW3 record](games/GOW3/GOW3.md),
 - [ ] Documentation and coverage records match verified behavior.
 - [ ] No copyrighted game files, secrets, proprietary compiler binaries, or unrelated generated artifacts are included.
 
-## Phase XX runtime modules (H–O)
+## Runtime subsystem touchpoints
 
-When updating a checkout after Phase XX work, keep these files in sync as a set:
+| Subsystem | Current source area | Responsibility |
+|---|---|---|
+| PPU runtime | `src/processor/PPU/` | Generated-code runtime, execution loop and recovery helpers |
+| LV2 / PRX HLE | `src/core/` | Syscalls, imports, NID mapping and module services |
+| Filesystem | `src/core/fs/`, `src/core/assets.cpp` | VFS, PSARC parsing and guest file access |
+| SPU | `src/processor/SPU/` | SPU interpreter, local store and MFC behavior |
+| RSX | `src/RSX/` | FIFO, method dispatch, surfaces, textures and presentation |
+| OpenGL backend | `src/RSX/Backends/OpenGL/` | Default OpenGL 4.5 WGL and GLSL presentation path |
+| DirectX backend | `src/RSX/Backends/DirectX/` | Secondary DirectX 11 device, swap-chain and guest RGBA path |
+| Audio | `src/games-stuff/Audio/` | cellAudio and host audio integration |
 
-| Module | Path | Role |
-|--------|------|------|
-| PPU loop / null-loop | `src/processor/PPU/ppu_runtime_run.h` | Soft-break / region skip (XX-H) |
-| GCM + SPURS HLE | `src/core/hle_kernel_syscalls.inl`, `src/core/nid_table.h` | `gcm_hle`, `spurs_dispatch` (XX-I, XX-M) |
-| Assets / PSARC | `src/core/assets.cpp` | cellFs + zlib block streaming (XX-J) |
-| SPU interpreter | `src/processor/SPU/spu_interpreter.cpp` | ISA step, MFC, SPURS schedule (XX-K–M) |
-| Runtime shell | `src/core/hle_kernel.cpp` | Lifecycle, log, pad, memory; progress_hw in syscalls.inl |
-| Context | `src/processor/PPU/ppu_runtime_core_a.h` | `SPUContext` MFC/SPURS fields |
-| LV2 extras | `src/core/lv2_syscalls.inl` | `sys_spu_thread_*` range |
-| Audio / save | `src/games-stuff/Audio/audio_device.cpp` | cellAudio → XAudio2/waveOut (XX-N) |
-| RSX host | `src/RSX/rsx_device.cpp` | FIFO and guest-surface present; OpenGL 4.5 default, DirectX 11 secondary |
+The graphics backends are selected at runtime and are compiled into the unified `ps3rt.dll`. Keep backend-specific changes behind the shared RSX presentation flow and validate both choices when the changed code affects their shared input or surface contract.
 
 ### Host dependencies (Windows)
 
-- **MSVC** toolset as used by the GUI build path  
-- **zlib1.dll** (or `zlib.dll`) next to the game EXE for compressed PSARC blocks  
-- **waveOut** (winmm) for XX-N audio  
-- **WIC** for ICON0 PNG decode  
+- **MSVC** toolset and Windows SDK used by the root CMake build.
+- **Qt 6 Widgets** for the host application and Modify.exe.
+- **zlib** support for compressed PSARC blocks where enabled by the build.
+- Windows graphics drivers supporting OpenGL 4.5 or Direct3D 11.
+- Windows audio and imaging libraries linked by the runtime.
 
-### Log tags (quick reference)
+### Log tags
 
-| Tag | Phase |
-|-----|-------|
-| `[gcm] XX-I` | GCM HLE |
-| `[psarc] XX-J` / `[fs] XX-J` | Archives and cellFs |
-| `[spu] XX-K` / `XX-L` | Interpreter / MFC |
-| `[spurs] XX-M` | Job schedule |
-| `[audio] XX-N` | Audio init / AddData |
-| `[rsx] XX-O` | Icon / window title |
+Runtime logs include subsystem-specific tags such as `[gcm]`, `[psarc]`, `[fs]`, `[spu]`, `[spurs]`, `[audio]`, and `[rsx]`. Use the actual log and the selected graphics API to determine which stage was reached; a tag alone is not proof of successful game behavior.
 
-See the root [ROADMAP.md](../ROADMAP.md) for goals, status, and the symptom guide.
+See the root [ROADMAP.md](../ROADMAP.md) for current goals and status.
 
 ## Host UI (Qt 6)
 
@@ -214,16 +207,8 @@ Per-game graphics API, quality and controller settings are edited in `Modify.exe
 
 
 
-## Host vs runtime DLLs
+## Host and runtime binaries
 
-Default CMake build produces **PPSX33.exe** + **ps3core.dll** only.
+The root CMake build produces the Qt 6 host application **PPSX33.exe**, **ps3core.dll**, the unified **ps3rt.dll**, its import library, and the prebuilt **Modify.exe**. The OpenGL 4.5 and DirectX 11 backends are compiled into `ps3rt.dll`; they are not separate runtime DLLs.
 
-Modular runtime DLLs (`ps3rt`, `api`, `rsx`, `render`, `resolution`) use **EXCLUDE_FROM_ALL**. Build with:
-
-```bat
-cmake --build build --config Release --target ppsx33_runtime_modules
-```
-
-Or **PPSX33.exe -render** (Load ELF → Decompile → Analyze → Generate).
-
-Game builds stage headers from `dist/runtime/` into `output/src/` so `#include "ppu_runtime.h"` works.
+Generated game projects stage the runtime headers from `dist/runtime/` into their generated source/output layout. Keep the staged header list in the root `CMakeLists.txt` synchronized with the headers required by generated code.
