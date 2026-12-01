@@ -1,4 +1,5 @@
 #include "MainWindow.h"
+#include <QStyle>
 #include "AppVersion.h"
 #include "NativeBridge.h"
 #include "Settings.h"
@@ -308,10 +309,11 @@ void MainWindow::applyTheme() {
         "QLabel#foot { color:#4d617d; font-size:10px; }"
         "QLabel#targetBar { background:#0a1220; color:#00e5ff; border:1px solid #1a2f4d; border-radius:8px; padding:10px; font-weight:700; letter-spacing:1px; }"
         "QLabel#statusLine { color:#7f95b5; font-size:11px; }"
-        "QPushButton { background:#0f1828; color:#d5e3f7; border:1px solid #243652; border-radius:10px; text-align:left; padding-left:14px; }"
-        "QPushButton:hover { border-color:#00e5ff; background:#152238; }"
-        "QPushButton:disabled { color:#4a5d78; background:#0a1018; border-color:#152033; }"
+        "QPushButton { background:#152238; color:#e8eef7; border:1px solid #3a5a82; border-radius:10px; text-align:left; padding:8px 14px; min-height:36px; font-weight:600; }"
+        "QPushButton:hover { border-color:#00e5ff; background:#1a2f4d; color:#ffffff; }"
+        "QPushButton:disabled { color:#5a6d88; background:#0a1018; border-color:#152033; }"
         "QPushButton:pressed { background:#00e5ff; color:#061018; }"
+        "QPushButton:focus { border-color:#00e5ff; outline: none; }"
         "QComboBox { background:#0f1828; color:#d5e3f7; border:1px solid #243652; border-radius:8px; padding:6px 10px; }"
         "QComboBox QAbstractItemView { background:#0f1828; color:#d5e3f7; selection-background-color:#1e3a5f; }"
         "QTabWidget::pane { border:1px solid #1a2a40; border-radius:10px; background:#080e18; }"
@@ -328,8 +330,31 @@ void MainWindow::applyTheme() {
 
 void MainWindow::showEvent(QShowEvent* e) {
     QMainWindow::showEvent(e);
+    style()->unpolish(this);
+    style()->polish(this);
+    for (QWidget* w : findChildren<QWidget*>()) {
+        style()->unpolish(w);
+        style()->polish(w);
+        w->update();
+    }
+    update();
+    repaint();
     static bool once = false;
-    if (!once) { once = true; playIntro(); if (m_logoAnim) m_logoAnim->start(); }
+    if (!once) {
+        once = true;
+        playIntro();
+        if (m_logoAnim) m_logoAnim->start();
+        QTimer::singleShot(800, this, [this]() {
+            if (centralWidget() && centralWidget()->graphicsEffect())
+                centralWidget()->setGraphicsEffect(nullptr);
+            for (QPushButton* b : findChildren<QPushButton*>()) {
+                if (b->graphicsEffect()) b->setGraphicsEffect(nullptr);
+                b->update();
+            }
+            update();
+            repaint();
+        });
+    }
 }
 
 void MainWindow::closeEvent(QCloseEvent* e) {
@@ -338,29 +363,37 @@ void MainWindow::closeEvent(QCloseEvent* e) {
 }
 
 void MainWindow::playIntro() {
+    /* Soft fade without leaving widgets stuck at opacity 0 (caused invisible buttons until hover). */
+    if (!centralWidget()) return;
     auto* fx = new QGraphicsOpacityEffect(centralWidget());
     centralWidget()->setGraphicsEffect(fx);
+    fx->setOpacity(1.0); /* never start fully invisible */
     auto* a = new QPropertyAnimation(fx, "opacity", this);
-    a->setDuration(700);
-    a->setStartValue(0.0);
+    a->setDuration(450);
+    a->setStartValue(0.15);
     a->setEndValue(1.0);
     a->setEasingCurve(QEasingCurve::OutCubic);
+    QObject::connect(a, &QPropertyAnimation::finished, this, [this, fx]() {
+        if (centralWidget() && centralWidget()->graphicsEffect() == fx)
+            centralWidget()->setGraphicsEffect(nullptr);
+        for (QPushButton* b : findChildren<QPushButton*>()) {
+            if (b->graphicsEffect())
+                b->setGraphicsEffect(nullptr);
+            b->update();
+        }
+        update();
+    });
     a->start(QAbstractAnimation::DeleteWhenStopped);
+    /* Buttons: light scale-in via min height only — no opacity effects on individual buttons */
     QList<QPushButton*> btns = { m_btnLoad, m_btnLift, m_btnBuild, m_btnPort, m_btnCopy, m_btnRun };
-    int i = 0;
     for (auto* b : btns) {
-        auto* bf = new QGraphicsOpacityEffect(b);
-        b->setGraphicsEffect(bf);
-        auto* ba = new QPropertyAnimation(bf, "opacity", this);
-        ba->setDuration(360 + i * 65);
-        ba->setStartValue(0.0);
-        ba->setEndValue(1.0);
-        ba->setEasingCurve(QEasingCurve::OutCubic);
-        ba->start(QAbstractAnimation::DeleteWhenStopped);
-        ++i;
+        if (!b) continue;
+        if (b->graphicsEffect())
+            b->setGraphicsEffect(nullptr);
+        b->setVisible(true);
+        b->update();
     }
 }
-
 
 
 void MainWindow::setTargetLabel(const QString& t) { m_target->setText(t); }

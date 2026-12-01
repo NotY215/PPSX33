@@ -42,7 +42,8 @@ class ModifyWindow : public QMainWindow {
 public:
     ModifyWindow() {
         setWindowTitle(QStringLiteral("PPSX33 Modify"));
-        resize(560, 640);
+        resize(580, 720);
+        setMinimumSize(480, 600);
         m_dir = QCoreApplication::applicationDirPath();
         discoverGame();
         buildUi();
@@ -164,17 +165,34 @@ private:
 
     void applyTheme() {
         setStyleSheet(R"(
-            QMainWindow, QWidget { background: #0c101c; color: #c8e6f0; font-family: 'Segoe UI'; font-size: 13px; }
-            QLabel#title { font-size: 18px; font-weight: 600; color: #7ef0ff; }
-            QLabel#sub { color: #7a9aaa; }
-            QTabWidget::pane { border: 1px solid #1e2a3a; background: #121826; }
-            QTabBar::tab { background: #121826; color: #9ab; padding: 8px 14px; margin-right: 2px; }
-            QTabBar::tab:selected { background: #1a2838; color: #7ef0ff; border-bottom: 2px solid #00c8dc; }
-            QLineEdit, QComboBox { background: #0a0e18; border: 1px solid #2a3a4a; padding: 6px; border-radius: 6px; color: #e0f4ff; }
-            QPushButton { background: #1a2838; border: 1px solid #2a4a5a; border-radius: 8px; padding: 8px 14px; color: #c8e6f0; }
-            QPushButton:hover { border-color: #00c8dc; }
-            QPushButton#play { background: #00c8dc; color: #041018; font-weight: 700; font-size: 15px; border: none; }
-            QTextEdit { background: #0a0e18; border: 1px solid #1e2a3a; border-radius: 6px; }
+            QMainWindow, QWidget { background: #0b0f18; color: #e8eef7; font-family: 'Segoe UI'; font-size: 13px; }
+            QLabel#title { font-size: 20px; font-weight: 800; color: #00e5ff; letter-spacing: 0.5px; }
+            QLabel#sub { color: #8ba3c7; }
+            QLabel { color: #a8b8d0; }
+            QTabWidget::pane { border: 1px solid #243448; background: #121c2e; border-radius: 8px; }
+            QTabBar::tab { background: #0f1828; color: #7f95b5; padding: 10px 16px; margin-right: 3px; border-top-left-radius: 8px; border-top-right-radius: 8px; }
+            QTabBar::tab:selected { background: #1a2f4d; color: #e8eef7; border-bottom: 2px solid #00e5ff; }
+            QTabBar::tab:hover { color: #00e5ff; }
+            QLineEdit, QComboBox {
+                background: #152238; border: 1px solid #3a5a82; padding: 8px 10px;
+                border-radius: 8px; color: #e8eef7; min-height: 24px;
+            }
+            QComboBox QAbstractItemView { background: #152238; color: #e8eef7; selection-background-color: #1e3a5f; }
+            QPushButton {
+                background: #1a2f4d; border: 1px solid #3a5a82; border-radius: 8px;
+                padding: 10px 16px; color: #e8eef7; font-weight: 600; min-height: 28px;
+            }
+            QPushButton:hover { border-color: #00e5ff; background: #203a5c; }
+            QPushButton:pressed { background: #00e5ff; color: #041018; }
+            QPushButton#play {
+                background: #00e5ff; color: #041018; font-weight: 800; font-size: 15px;
+                border: none; min-height: 36px;
+            }
+            QPushButton#play:hover { background: #5ff0ff; }
+            QTextEdit {
+                background: #0a1220; border: 1px solid #243448; border-radius: 8px;
+                color: #c5d4e8; font-family: Consolas, 'Cascadia Mono', monospace; padding: 8px;
+            }
         )");
     }
 
@@ -234,6 +252,8 @@ private:
 
 int main(int argc, char** argv) {
     QApplication app(argc, argv);
+    app.setStyle(QStyleFactory::create(QStringLiteral("Fusion")));
+
     app.setApplicationName("PPSX33 Modify");
     ModifyWindow w;
     w.show();

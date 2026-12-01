@@ -27,6 +27,7 @@ static void checkHostGraphics(QWidget* parent) {
 }
 
 #include <QApplication>
+#include <QStyleFactory>
 #include <cstdio>
 #ifdef _WIN32
 #ifndef WIN32_LEAN_AND_MEAN
@@ -37,6 +38,10 @@ static void checkHostGraphics(QWidget* parent) {
 
 int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
+    /* Fusion + attribute fixes blank first paint on some Windows setups */
+    app.setStyle(QStyleFactory::create(QStringLiteral("Fusion")));
+    app.setAttribute(Qt::AA_UseHighDpiPixmaps, true);
+
     app.setApplicationName(QStringLiteral("PPSX33"));
     app.setOrganizationName(QStringLiteral("PPSX33"));
     app.setApplicationVersion(QStringLiteral(PPSX33_VERSION_STRING));
