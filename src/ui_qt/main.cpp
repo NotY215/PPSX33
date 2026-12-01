@@ -20,7 +20,7 @@ static void checkHostGraphics(QWidget* parent) {
     if (!miss.isEmpty()) {
         QMessageBox::warning(parent, QStringLiteral("Graphics capability"),
             QStringLiteral("This PC may be missing:\n- %1\n\n"
-                           "PPSX33 needs Vulkan 1.1 and/or OpenGL 4.5 for game present.\n"
+                           "PPSX33 needs OpenGL 4.5 and/or DirectX 11 for game present.\n"
                            "You can still use the recompiler UI.")
                 .arg(miss.join("\n- ")));
     }

@@ -1,4 +1,4 @@
-// WORK: RSX/libgcm host path — DirectX 11 default, OpenGL 4.5 secondary. DX11 removed.
+// WORK: RSX/libgcm host path — OpenGL 4.5 default, DirectX 11 secondary.
 #include "rsx_device.h"
 #include "rsx_fifo.h"
 #include "rsx_method_table.h"

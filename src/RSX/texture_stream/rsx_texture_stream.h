@@ -1,4 +1,4 @@
-/* Guest texture stream state shared by SW, OpenGL, and Vulkan paths.
+/* Guest texture stream state shared by SW, OpenGL, and DirectX 11 paths.
  * Tracks NV4097-style offset/format so both backends can present real samples
  * when the FIFO supplies non-zero offsets. */
 #pragma once

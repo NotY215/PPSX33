@@ -2,7 +2,7 @@
 
 **🌐 Website:** https://ppsx33.xo.je/
 
-**🗓️ Last updated:** 2026-11-30 (OpenGL + DirectX11; Vulkan removed)
+**🗓️ Last updated:** 2026-11-30 (OpenGL + DirectX11; Vulkan removed; XVAG + M2V stream helpers)
 
 This map documents the current CMake configuration and the native source layout, including the Qt desktop application and per-game Modify launcher.
 
@@ -64,7 +64,9 @@ This map documents the current CMake configuration and the native source layout,
     │   ├── ps3core_api.cpp               # Core API implementation
     │   └── ps3core.h
     ├── 📂 games-stuff/                   # Audio and video services
-    │   ├── 📂 Audio/
+    │   ├── 📂 Audio/ (+ audio_xvag for PSARC XVAG/VAG)
+    │   ├── Video/ (+ m2v_stream for .M2V FMV probe)
+    │   ├── Audio/
     │   │   ├── 📂 Decoders/
     │   │   │   ├── decode_adpcm.cpp      # ADPCM/VAG decoding
     │   │   │   ├── decode_adpcm.h

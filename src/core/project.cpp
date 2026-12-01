@@ -443,7 +443,7 @@ bool build_project(const std::string& project_dir, const std::string& runtime_di
             if (fs::exists(ico_src, ec))
                 fs::copy_file(ico_src, out / "ppsx33-logo.ico", fs::copy_options::overwrite_existing, ec);
         }
-        for (const char* mod : {"vulkan-1.dll"}) {
+        for (const char* mod : {"d3d11.dll", "dxgi.dll"}) {
             fs::path m = dist_guess / mod;
             if (fs::exists(m))
                 fs::copy_file(m, out / mod, fs::copy_options::overwrite_existing, ec);

@@ -673,13 +673,13 @@ static void rsx_hle_fifo_service(void) {
             ps3rt_log("[rsx] FIFO drain put=0x%x get=0x%x -> 0x%x\n", put, get, ng);
             ++s_log;
         }
-        if ((rsx_vk_ready() || rsx_gl_ready()) && ((s_log & 3) == 0))
+        if ((rsx_dx11_ready() || rsx_gl_ready()) && ((s_log & 3) == 0))
             ps3rt_rsx_flip(0);
         return;
     }
 
     /* Idle FIFO: limited boot seed so host present path stays alive. */
-    if (++s_idle < 3 || !(rsx_vk_ready() || rsx_gl_ready()) || s_seed >= 128)
+    if (++s_idle < 3 || !(rsx_dx11_ready() || rsx_gl_ready()) || s_seed >= 128)
         return;
     gcm_inject_clear_draw();
     put = gcm_rd_ctrl_u32(g_gcm_control + 0) % fsz;
@@ -1361,7 +1361,7 @@ static void frame_pace_wait() {
 
 PS3RT_API void ps3rt_progress_hw(void) {
     ps3rt_spu_tick_all();
-    ps3rt_rsx_tick(); // keep Vulkan HWND responsive during sticky HLE/boot
+    ps3rt_rsx_tick(); // keep RSX HWND responsive during sticky HLE/boot
     rsx_hle_fifo_service();
     {
         static int s_stat = 0;
@@ -1370,7 +1370,7 @@ PS3RT_API void ps3rt_progress_hw(void) {
     // Rendering start assist: if host window is up but title never flipped, nudge flip
     {
         static int s_assist = 0;
-        if (rsx_vk_ready() && ps3rt_rsx_flip_count() == 0) {
+        if ((rsx_dx11_ready() || rsx_gl_ready()) && ps3rt_rsx_flip_count() == 0) {
             if ((++s_assist % 8) == 0) {
                 ps3rt_rsx_flip(0);
             }

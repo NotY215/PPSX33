@@ -28,7 +28,8 @@ extern "C" const char* ps3rt_get_game_name(void);
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include "hle_status.h"
-#include "rsx_vk_backend.h"
+#include "Backends/DirectX/rsx_dx11_backend.h"
+#include "Backends/OpenGL/rsx_gl_backend.h"
 #include "rsx_gl_backend.h"
 #include "sysmodule_progress.h"
 #include "gcm_flip_label.h"
@@ -124,14 +125,15 @@ static void ps3rt_log_open(void) {
         }
         if (!gsafe[0]) std::snprintf(gsafe, sizeof(gsafe), "PS3Title");
     }
-    const char* api_tag = "Vulkan";
+    const char* api_tag = "OpenGL45";
 #if defined(_WIN32)
     {
         const char* cl = GetCommandLineA();
-        if (cl && (std::strstr(cl, "-api=opengl") || std::strstr(cl, "-api=OpenGL")))
+        if (cl && (std::strstr(cl, "-api=dx11") || std::strstr(cl, "-api=DirectX") ||
+                   std::strstr(cl, "-api=d3d11") || std::strstr(cl, "-api=DX11")))
+            api_tag = "DirectX11";
+        else if (cl && (std::strstr(cl, "-api=opengl") || std::strstr(cl, "-api=OpenGL")))
             api_tag = "OpenGL45";
-        else if (cl && (std::strstr(cl, "-api=vulkan") || std::strstr(cl, "-api=Vulkan")))
-            api_tag = "Vulkan11";
     }
 #endif
     char name[160];

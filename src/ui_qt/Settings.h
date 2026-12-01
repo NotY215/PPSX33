@@ -41,7 +41,7 @@ public:
 private:
     Settings();
     QString m_path;
-    QString m_gfx = QStringLiteral("Vulkan");
+    QString m_gfx = QStringLiteral("OpenGL");
     int m_threads = 4;
     QString m_lastElf, m_lastBin, m_lastRoot, m_lastGame, m_lastOut;
     QMap<QString, QString> m_keys;

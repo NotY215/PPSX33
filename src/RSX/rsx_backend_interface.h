@@ -1,5 +1,5 @@
 #pragma once
-// WORK: Host backend strategy — Vulkan default, OpenGL secondary.
+// WORK: Host backend strategy — OpenGL 4.5 default, DirectX 11 secondary.
 namespace ppsx33 { namespace rsx {
 struct IBackend {
     virtual ~IBackend() = default;

@@ -70,6 +70,7 @@ set(PPSX33_COMMON_INCLUDES
   ${CMAKE_SOURCE_DIR}/src/RSX/resolution
   ${CMAKE_SOURCE_DIR}/src/core/stats
   ${CMAKE_SOURCE_DIR}/src/RSX/Backends/OpenGL
+  ${CMAKE_SOURCE_DIR}/src/RSX/Backends/DirectX
   ${CMAKE_SOURCE_DIR}/src/games-stuff/Audio
 )
 
@@ -86,6 +87,8 @@ if(WIN32)
     src/processor/PPU/translate/ppu_import_bridge.c
     src/processor/SPU/spu_interpreter.cpp
     src/games-stuff/Audio/audio_device.cpp
+    src/games-stuff/Audio/audio_xvag.c
+    src/games-stuff/Video/m2v_stream.c
     # former modular sources (single DLL)
     src/RSX/resolution/rsx_resolution.c
     src/RSX/Backends/OpenGL/rsx_gl_backend.cpp
@@ -116,6 +119,8 @@ if(WIN32)
     src/RSX/frag/rsx_frag_align.c
     src/RSX/frag/rsx_frag_method_apply.c
     src/games-stuff/Audio/audio_frag_service.c
+    src/games-stuff/Audio/audio_xvag.c
+    src/games-stuff/Video/m2v_stream.c
     src/RSX/methods/rsx_nv4097_surface.c
     src/RSX/dispatch/rsx_dispatch_sink.c
     src/native/x64/ps3rt_be.c
@@ -153,6 +158,8 @@ if(WIN32)
     src/RSX/frag/rsx_frag_align.c
     src/RSX/frag/rsx_frag_method_apply.c
     src/games-stuff/Audio/audio_frag_service.c
+    src/games-stuff/Audio/audio_xvag.c
+    src/games-stuff/Video/m2v_stream.c
     src/RSX/methods/rsx_nv4097_surface.c
     src/RSX/dispatch/rsx_dispatch_sink.c
     src/native/x64/ps3rt_be.c
