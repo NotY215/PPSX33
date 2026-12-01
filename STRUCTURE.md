@@ -2,7 +2,7 @@
 
 **🌐 Website:** https://ppsx33.xo.je/
 
-**🗓️ Last updated:** 2026-11-30 (OpenGL + DirectX11; Vulkan removed; XVAG + M2V stream helpers)
+**🗓️ Last updated:** 2026-12-01 (OpenGL 4.5 default + DirectX 11 secondary; XVAG + M2V stream helpers)
 
 This map documents the current CMake configuration and the native source layout, including the Qt desktop application and per-game Modify launcher.
 
@@ -13,8 +13,6 @@ This map documents the current CMake configuration and the native source layout,
 ├── ⚙️ CMakeLists.txt                    # Main native and Qt application build definition
 ├── ⚙️ CMakePresets.json                 # CMake configure/build presets
 ├── ⚙️ CMakeSettings.json                # Visual Studio CMake configuration
-├── 🛠️ cmake/
-│   └── CopyVulkanRuntime.cmake          # Stages Vulkan runtime beside build output
 └── 📂 src/
     ├── 📂 cli/
     │   └── ps3_cli.cpp                  # Command-line entry point
@@ -170,7 +168,7 @@ This map documents the current CMake configuration and the native source layout,
     │   │   ├── rsx_present_policy.h
     │   │   ├── rsx_present_queue.c       # Frame presentation queue
     │   │   └── rsx_present_queue.h
-    │   ├── 📂 present_host/              # # Unified GL+VK guest color present
+    │   ├── 📂 present_host/              # Unified OpenGL + DirectX 11 guest color presentation
     │   │   ├── rsx_present_host.c
     │   │   └── rsx_present_host.h
     │   ├── 📂 texture_stream/            # # NV4097 tex offset/format stream for SW+backends
