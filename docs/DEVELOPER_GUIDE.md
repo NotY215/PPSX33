@@ -9,20 +9,20 @@ This guide describes the repository layout, development workflow, and implementa
 
 | Component | Location | Responsibility |
 | --- | --- | --- |
-| ELF loader | `src/core/elf_loader.cpp`, `src/core/elf_loader.h` | Parse ELF64 big-endian PowerPC64 inputs, loadable segments, entry points, symbols, and function descriptors |
-| PPU lifter | `src/core/ppu_lifter.cpp`, `src/core/ppu_lifter.h` | Decode guest PPU instructions and emit translated C/C++ code |
+| ELF loader | `src/core/loaders/elf_loader.cpp`, `src/core/loaders/elf_loader.h` | Parse ELF64 big-endian PowerPC64 inputs and load guest images |
+| PPU lifter | `src/processor/PPU/ppu_lifter.cpp`, `src/processor/PPU/ppu_lifter.h` | Decode guest PPU instructions and emit translated code |
 | Project/build driver | `src/core/project.cpp`, `src/core/project.h` | Manage project files, invoke lifting, and coordinate host builds |
 | Core API | `src/core/ps3core.h`, `src/core/ps3core_api.cpp` | Public native interface consumed by frontends |
 | Runtime | `src/processor/PPU/ppu_runtime.h`, `src/core/hle_kernel.cpp` | Guest memory, CPU state helpers, log, and HLE runtime |
 | SPU runtime | `src/processor/SPU/spu_interpreter.cpp` | SPU context, ISA step, mailboxes, and MFC; SPURS coverage remains partial |
-| RSX runtime | `src/RSX/rsx_device.cpp`, `src/RSX/rsx_fifo.cpp` | FIFO/method processing and Vulkan 1.1 host present (swapchain + guest RGBA); not a complete RSX implementation |
+| RSX runtime | `src/RSX/rsx_device.cpp`, `src/RSX/rsx_fifo.cpp` | FIFO/method processing and guest-surface presentation through OpenGL 4.5 (default) or DirectX 11 (secondary); not a complete RSX implementation |
 | CLI | `src/cli/ps3_cli.cpp` | Command-line entry point for project processing |
 | Synthetic tests | `tests/make_test_elf.py` | Generate a small PPC64 ELF for pipeline regression tests |
 | PS3 sample | `tests/games/pong/pong.c` | PSL1GHT-based PS3 sample for the optional target toolchain pipeline |
 
 ## Build environment
 
-Windows development uses Visual Studio 2026 (version 18) with the Desktop development with C++ workload and a Windows SDK, plus CMake, Ninja, and the .NET 8 SDK. Other supported toolchain versions must be validated in CI or with the repository smoke test. See [Compiler Setup](../Compilers-files/README.md).
+Windows development uses a 64-bit MSVC toolchain with the Desktop development with C++ workload, a Windows SDK, CMake, and Qt 6 Widgets. The root build requires CMake 3.20 or later. Validate toolchain changes with a clean configure/build and the repository smoke test. See [Compiler Setup](../Compilers-files/README.md).
 
 Build from the repository root in a Visual Studio developer command prompt:
 
@@ -66,10 +66,10 @@ The PPU runtime is split into the following headers. All must remain available t
 | `src/processor/PPU/ppu_runtime_core.h` | Shared PPU context and common runtime definitions |
 | `src/processor/PPU/ppu_runtime_core_a.h` | First group of runtime helper definitions |
 | `src/processor/PPU/ppu_runtime_core_b.h` | Additional memory, XER, condition-register, and FPSCR helpers |
-| `runtime/ppu_runtime_run.h` | PPU chunk dispatch, external-call recovery, and null-loop escape logic |
+| `src/processor/PPU/ppu_runtime_run.h` | PPU chunk dispatch, external-call recovery, and null-loop escape logic |
 | `src/core/hle_kernel.cpp` | Guest memory setup, LV2/HLE support, SPU API paths, and GCM state handling |
-| `runtime/rsx_stub.cpp` | Partial RSX command and rendering support |
-| `runtime/spu_stub.cpp` | SPU-related fallback/stub integration |
+| `src/RSX/rsx_device.cpp` and `src/RSX/Backends/` | RSX device integration and the OpenGL 4.5 / DirectX 11 host presentation backends |
+| `src/processor/SPU/spu_interpreter.cpp` | SPU interpreter and MFC support |
 
 Do not restore the older single-header runtime as a routine fix. If a header is moved, renamed, or added, update `src/core/project.cpp` so every required runtime file is copied into the generated project output, then run the smoke test and a clean build.
 
@@ -142,7 +142,7 @@ When updating a checkout after Phase XX work, keep these files in sync as a set:
 | Context | `src/processor/PPU/ppu_runtime_core_a.h` | `SPUContext` MFC/SPURS fields |
 | LV2 extras | `src/core/lv2_syscalls.inl` | `sys_spu_thread_*` range |
 | Audio / save | `src/games-stuff/Audio/audio_device.cpp` | cellAudio → XAudio2/waveOut (XX-N) |
-| RSX host | `src/RSX/rsx_device.cpp` | Present, FIFO, Vulkan 1.1 host (DX11 removed) |
+| RSX host | `src/RSX/rsx_device.cpp` | FIFO and guest-surface present; OpenGL 4.5 default, DirectX 11 secondary |
 
 ### Host dependencies (Windows)
 
@@ -203,14 +203,14 @@ cmake --build build --config Release
 | Mode | Command |
 |------|---------|
 | Main workflow | `PPSX33.exe` |
-| Module workbench | `PPSX33.exe -render` |
+| Per-game configuration | `Modify.exe` beside the game executable |
 
 Native lift/build APIs come from `ps3core.dll` (`ps3core.h`), loaded at runtime by `NativeBridge`.
 
 ### GUI workflow
 
 Load ELF → Decompile → Build → Copy to Game Folder → Run EXE.  
-Controller tab is available around the build/copy stage. Report and Legal tabs show log and notice text.
+Per-game graphics API, quality and controller settings are edited in `Modify.exe`, not in the main host UI. The main UI's Report and Legal areas expose diagnostics and project notices.
 
 
 
