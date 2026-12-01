@@ -247,7 +247,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
-# Graphics: OpenGL 4.5 + DirectX 11 (Vulkan removed).
+# Graphics backends: OpenGL 4.5 (default) and DirectX 11 (secondary).
 set(PPSX33_ICON_ICO "${CMAKE_SOURCE_DIR}/assets/ppsx33-logo.ico")
 set(PPSX33_ICON_PNG "${CMAKE_SOURCE_DIR}/assets/ppsx33-logo.png")
 set(PPSX33_RC "${CMAKE_BINARY_DIR}/ppsx33_app_icon.rc")
@@ -331,7 +331,7 @@ if(WIN32)
       ${CMAKE_SOURCE_DIR}/assets/ppsx33-logo.png $<TARGET_FILE_DIR:PPSX33>/ppsx33-logo.png
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
       ${CMAKE_SOURCE_DIR}/assets/ppsx33-logo.ico $<TARGET_FILE_DIR:PPSX33>/ppsx33-logo.ico
-    COMMENT "dist/: EXE + ps3core + ps3rt + modular DLLs + logo")
+    COMMENT "dist/: PPSX33.exe + ps3core.dll + unified ps3rt.dll + Modify.exe + logos")
 endif()
 
 # Prebuilt Modify.exe (Qt6 Widgets) — one host build; Port/build copies into game folders
