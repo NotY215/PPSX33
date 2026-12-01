@@ -454,10 +454,37 @@ while (!c.halted) {
                             if (ps3rt_should_exit()) { c.halted = true; break; }
                             ps3rt_log("[ps3] P0 sticky soft-continue -> 0x%llx\n", (unsigned long long)next);
                         }
+                        /* When LR is dead and we keep landing in the 0x20000 soft island, rotate to a
+                         * different translated chunk so boot can progress toward FS/open code. */
+                        if ((!c.lr || c.lr < 0x10000ull) && next >= 0x20000ull && next < 0x22000ull) {
+                            static int s_low_island = 0;
+                            ++s_low_island;
+                            if (s_low_island >= 2) {
+                                uint64_t esc2 = 0;
+                                for (size_t ci = 0; ci < n; ++ci) {
+                                    uint64_t st = chunks[ci].start;
+                                    if (!st || (st & 3ull) != 0) continue;
+                                    if (st >= 0x20000ull && st < 0x30000ull) continue;
+                                    if (is_banned(st) || is_null_island_pc(st)) continue;
+                                    if (st == next || st == c.pc) continue;
+                                    esc2 = st;
+                                    if (st > 0x100000ull) break; /* prefer high guest code */
+                                }
+                                if (esc2) {
+                                    if (s_sticky_log < 32)
+                                        ps3rt_log("[ps3] P0 sticky leave-low-island 0x%llx -> 0x%llx\n",
+                                            (unsigned long long)next, (unsigned long long)esc2);
+                                    next = esc2;
+                                    add_rban(0x20000ull);
+                                    s_low_island = 0;
+                                }
+                            }
+                        }
                         alt = next;
                         c.gpr[3] = 0;
                         s_retry_alt = 0;
                         s_retry_n = 0;
+
                     } else if (alt && is_banned(alt)) {
                         uint64_t esc = recover_return_pc(c, chunks, n, alt, ban_lr, nban, rban, nrban);
                         if (!esc && last_good_ret && !is_banned(last_good_ret)) esc = last_good_ret;

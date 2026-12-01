@@ -1197,10 +1197,68 @@ PS3RT_API int ps3rt_fs_dispatch(PPUContext* c, uint32_t nid) {
     }
 }
 
+
+static void psarc_force_boot_stream_once(void) {
+    static int done = 0;
+    if (done) return;
+    done = 1;
+    static const char* paths[] = { "BAS100.WAD", "/WAD/PS3_BE/BAS100.WAD", "BAS100.TS", nullptr };
+    for (int pi = 0; paths[pi]; ++pi) {
+        const char* guest = paths[pi];
+        const char* leaf = guest;
+        for (const char* q = guest; *q; ++q)
+            if (*q == '/' || *q == '\\\\') leaf = q + 1;
+        int ai = -1, ei = -1;
+        for (int a = 0; a < (int)g_psarcs.size() && ai < 0; ++a) {
+            auto& arc = g_psarcs[a];
+            for (int e = 0; e < (int)arc.entries.size(); ++e) {
+                if (arc.entries[e].name.empty() || arc.entries[e].name == "(names)") continue;
+                if (!psarc_entry_match(arc.entries[e].name, guest, leaf)) continue;
+                ai = a; ei = e; break;
+            }
+        }
+        if (ai < 0) continue;
+        auto& arc = g_psarcs[ai];
+        auto& ent = arc.entries[ei];
+        FILE* af = std::fopen(arc.path.c_str(), "rb");
+        if (!af) continue;
+        int fd = fd_alloc(af, arc.path.c_str());
+        if (fd < 0) { std::fclose(af); continue; }
+        g_fds[fd].is_psarc = true;
+        g_fds[fd].arc_index = ai;
+        g_fds[fd].entry_index = ei;
+        g_fds[fd].arc_off = ent.file_offset;
+        g_fds[fd].arc_len = ent.uncompressed ? ent.uncompressed : 0;
+        g_fds[fd].pos = 0;
+        ps3rt_log("[psarc] N virtual open \\"%s\\" (usize=%llu) from %s [boot-force]\\n",
+                  ent.name.c_str(), (unsigned long long)g_fds[fd].arc_len, arc.path.c_str());
+        HostFd* h = fd_get(fd);
+        uint8_t buf[4096];
+        size_t n = (h && h->is_psarc) ? psarc_read(h, buf, sizeof(buf)) : 0;
+        if (n > 0) {
+            ps3rt_log("[psarc] N virtual read ok path=\\"%s\\" n=%zu head=%02x%02x%02x%02x [boot-force]\\n",
+                      ent.name.c_str(), n, buf[0], buf[1], buf[2], buf[3]);
+            for (size_t i = 0; i + 4 <= n; ++i) {
+                if (buf[i]=='D' && buf[i+1]=='D' && buf[i+2]=='S' && buf[i+3]==' ') {
+                    ps3rt_log("[psarc] texture seed: DDS at +%zu in %s\\n", i, ent.name.c_str());
+                    break;
+                }
+            }
+        } else {
+            ps3rt_log("[psarc] N virtual read FAIL path=\\"%s\\" [boot-force]\\n", ent.name.c_str());
+        }
+        if (h && h->f) std::fclose(h->f);
+        if (h) { h->f = nullptr; h->used = false; h->cache.clear(); }
+        return;
+    }
+    ps3rt_log("[psarc] boot-force virtual open: no path resolved\\n");
+}
+
 PS3RT_API void ps3rt_assets_boot_scan(void) {
     std::lock_guard<std::mutex> lk(g_fs_mu);
     zlib_load();
     psarc_scan_game_root();
+    psarc_force_boot_stream_once();
 }
 
 
