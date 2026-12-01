@@ -1,5 +1,6 @@
 /* PPSX33 Modify — Qt6 per-game launcher (prebuilt next to host, shipped with games). */
 #include <QApplication>
+#include <QStyleFactory>
 #include <QMainWindow>
 #include <QTabWidget>
 #include <QVBoxLayout>
