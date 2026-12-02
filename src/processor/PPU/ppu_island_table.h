@@ -16,6 +16,9 @@ static inline int ppu_is_null_island(uint64_t p) {
     if (p == 0x430000ull) return 1;
     /* Soft parks seen as ping-pong targets */
     if (p >= 0x10000ull && p < 0x20000ull) return 1;
+    /* GOW sticky soft-continue landing (logs: 0x20000 <-> 0x108000) */
+    if (p >= 0x20000ull && p < 0x21000ull) return 1;
+    if (p == 0x108000ull) return 1;
     return 0;
 }
 

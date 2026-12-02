@@ -456,26 +456,34 @@ while (!c.halted) {
                         }
                         /* When LR is dead and we keep landing in the 0x20000 soft island, rotate to a
                          * different translated chunk so boot can progress toward FS/open code. */
-                        if ((!c.lr || c.lr < 0x10000ull) && next >= 0x20000ull && next < 0x22000ull) {
+                        if ((!c.lr || c.lr < 0x10000ull) &&
+                            ((next >= 0x20000ull && next < 0x22000ull) || next == 0x108000ull ||
+                             ppu_is_pingpong_pair(c.pc, next))) {
                             static int s_low_island = 0;
+                            static uint64_t s_last_pair_a = 0, s_last_pair_b = 0;
                             ++s_low_island;
-                            if (s_low_island >= 2) {
+                            if (ppu_is_pingpong_pair(c.pc, next) || s_low_island >= 2) {
                                 uint64_t esc2 = 0;
                                 for (size_t ci = 0; ci < n; ++ci) {
                                     uint64_t st = chunks[ci].start;
                                     if (!st || (st & 3ull) != 0) continue;
-                                    if (st >= 0x20000ull && st < 0x30000ull) continue;
+                                    if (st >= 0x10000ull && st < 0x30000ull) continue;
+                                    if (st == 0x108000ull) continue;
                                     if (is_banned(st) || is_null_island_pc(st)) continue;
                                     if (st == next || st == c.pc) continue;
                                     esc2 = st;
-                                    if (st > 0x100000ull) break; /* prefer high guest code */
+                                    if (st > 0x100000ull) break;
                                 }
                                 if (esc2) {
-                                    if (s_sticky_log < 32)
-                                        ps3rt_log("[ps3] P0 sticky leave-low-island 0x%llx -> 0x%llx\n",
-                                            (unsigned long long)next, (unsigned long long)esc2);
+                                    if (s_sticky_log < 40)
+                                        ps3rt_log("[ps3] P0 sticky break-pingpong 0x%llx/0x%llx -> 0x%llx\n",
+                                            (unsigned long long)c.pc, (unsigned long long)next,
+                                            (unsigned long long)esc2);
                                     next = esc2;
                                     add_rban(0x20000ull);
+                                    add_rban(0x108000ull);
+                                    add_ban(0x20000ull);
+                                    add_ban(0x108000ull);
                                     s_low_island = 0;
                                 }
                             }

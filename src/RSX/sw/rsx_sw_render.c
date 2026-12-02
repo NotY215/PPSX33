@@ -52,6 +52,8 @@ static void put_px(uint8_t* fb, uint32_t pitch, uint32_t w, uint32_t h,
     p[0] = r; p[1] = g; p[2] = b; p[3] = 255;
 }
 
+extern int rsx_texture_seed_get_rgba(const uint8_t** out_rgba, int* out_w, int* out_h, char* name_buf, int name_cap);
+
 static void sample_tex(const rsx_sw_tex* t, const uint8_t* mem, size_t msz,
                        float u, float v, uint8_t* out_rgb) {
     /* default procedural base (visible when tex unbound) */
@@ -64,6 +66,20 @@ static void sample_tex(const rsx_sw_tex* t, const uint8_t* mem, size_t msz,
     if (u < 0.f) u += 1.f;
     if (v < 0.f) v += 1.f;
 
+    /* Porter host seed: real WAD-derived RGBA when guest tex_offset is 0 */
+    if (!t->offset) {
+        const uint8_t* rgba = 0;
+        int sw = 0, sh = 0;
+        if (rsx_texture_seed_get_rgba(&rgba, &sw, &sh, 0, 0) && rgba && sw > 0 && sh > 0) {
+            uint32_t x = (uint32_t)(u * (float)(sw > 1 ? sw - 1 : 1));
+            uint32_t y = (uint32_t)(v * (float)(sh > 1 ? sh - 1 : 1));
+            if (x >= (uint32_t)sw) x = (uint32_t)sw - 1u;
+            if (y >= (uint32_t)sh) y = (uint32_t)sh - 1u;
+            const uint8_t* px = rgba + ((size_t)y * (size_t)sw + (size_t)x) * 4u;
+            out_rgb[0] = px[0]; out_rgb[1] = px[1]; out_rgb[2] = px[2];
+            return;
+        }
+    }
     if (t->offset && t->width && t->height) {
         uint32_t tw = t->width, th = t->height;
         uint32_t x = (uint32_t)(u * (float)(tw > 1 ? tw - 1 : 1));

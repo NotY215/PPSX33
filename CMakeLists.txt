@@ -78,6 +78,7 @@ if(WIN32)
   add_library(ps3rt SHARED
     src/core/hle_kernel.cpp
     src/core/assets.cpp
+    src/core/fs/wad_stream.cpp
     src/core/fs/psarc_stream.cpp
     src/RSX/rsx_device.cpp
     src/core/import/import_stub_map.c
