@@ -1,6 +1,6 @@
 # PPSX33 roadmap
 
-**Current host version:** 1.1.0-Alpha  
+**Current host version:** 1.2.0-Alpha  
 **Last reviewed:** 2026-12-01
 
 Primary goal: **full PS3 → native Windows recompilation** (PPU lift + HLE + RSX host path). Not every title is playable yet.

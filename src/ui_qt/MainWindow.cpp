@@ -55,7 +55,7 @@ static QPushButton* makeSideBtn(const QString& text, QWidget* parent) {
 }
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
-    setWindowTitle(QStringLiteral("PPSX33 · PlayStation 3 Recompiler · %1").arg(QStringLiteral("1.1.0-alpha")));
+    setWindowTitle(QStringLiteral("PPSX33 · PlayStation 3 Recompiler · %1").arg(QStringLiteral("1.2.0-alpha")));
     resize(1200, 760);
     setMinimumSize(960, 640);
     QString png = QCoreApplication::applicationDirPath() + QStringLiteral("/ppsx33-logo.png");

@@ -10,7 +10,7 @@
 - CMake, Windows x64, **MSVC**, **Qt 6** Widgets (`find_package(Qt6 REQUIRED COMPONENTS Widgets)`).
 - Qt install example: `aqt install-qt windows desktop 6.8.0 win64_msvc2022_64 -O C:\Qt` then add `C:\Qt\6.8.0\msvc2022_64\bin` to PATH.
 - Output: `build/dist/PPSX33.exe`, `ps3core.dll`, **`ps3rt.dll`** (unified), logos, `runtime/` headers.
-- Host version: **1.1.0-Alpha** (RC VERSIONINFO + `AppVersion.h`). `PPSX33.exe -version`
+- Host version: **1.2.0-Alpha** (RC VERSIONINFO + `AppVersion.h`). `PPSX33.exe -version`
 
 ## Runtime model
 

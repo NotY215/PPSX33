@@ -1,7 +1,7 @@
 # ASM_MASM optional — enable in MSVC builds when assembler present
 # enable_language(ASM_MASM)
 cmake_minimum_required(VERSION 3.20)
-project(PPSX33 VERSION 1.1.0 LANGUAGES C CXX)
+project(PPSX33 VERSION 1.2.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_C_STANDARD 11)
@@ -273,11 +273,11 @@ BEGIN
     BEGIN
       VALUE \"CompanyName\", \"PPSX33\"
       VALUE \"FileDescription\", \"PPSX33 Host\"
-      VALUE \"FileVersion\", \"1.1.0-Alpha\"
+      VALUE \"FileVersion\", \"1.2.0-Alpha\"
       VALUE \"InternalName\", \"PPSX33\"
       VALUE \"OriginalFilename\", \"PPSX33.exe\"
       VALUE \"ProductName\", \"PPSX33\"
-      VALUE \"ProductVersion\", \"1.1.0-Alpha\"
+      VALUE \"ProductVersion\", \"1.2.0-Alpha\"
     END
   END
   BLOCK \"VarFileInfo\"
@@ -313,7 +313,7 @@ add_executable(PPSX33
   ${PPSX33_RC_SRC}
 )
 target_link_libraries(PPSX33 PRIVATE Qt6::Widgets)
-target_compile_definitions(PPSX33 PRIVATE PPSX33_VERSION_STRING=\"1.1.0-Alpha\")
+target_compile_definitions(PPSX33 PRIVATE PPSX33_VERSION_STRING=\"1.2.0-Alpha\")
 target_include_directories(PPSX33 PRIVATE ${CMAKE_SOURCE_DIR}/src/ui_qt ${CMAKE_SOURCE_DIR}/src/core)
 set_target_properties(PPSX33 PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/dist

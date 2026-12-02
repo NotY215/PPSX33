@@ -39,7 +39,7 @@
 
 ## Host tools
 
-Desktop UI: **C++ / Qt 6 Widgets**. Graphics: **OpenGL 4.5** default; **DirectX 11** selectable (working-phase notice in UI). (`PPSX33.exe`, **1.1.0-Alpha**). Runtime: unified **`ps3rt.dll`** under `build/dist/` (plus `ps3core.dll`, `d3d11 (system)`).
+Desktop UI: **C++ / Qt 6 Widgets**. Graphics: **OpenGL 4.5** default; **DirectX 11** selectable (working-phase notice in UI). (`PPSX33.exe`, **1.2.0-Alpha**). Runtime: unified **`ps3rt.dll`** under `build/dist/` (plus `ps3core.dll`, `d3d11 (system)`).
 
 ## ✨ What PPSX33 is building
 
