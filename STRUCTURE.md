@@ -2,7 +2,7 @@
 
 **🌐 Website:** https://ppsx33.xo.je/
 
-**🗓️ Last updated:** 2026-12-01 (OpenGL 4.5 default + DirectX 11 secondary; XVAG + M2V stream helpers)
+**🗓️ Last updated:** 2026-12-03 (WAD type-13 + DXT3/5 host seed; multi-PSARC audio boot; mesh scan)
 
 This map documents the current CMake configuration and the native source layout, including the Qt desktop application and per-game Modify launcher.
 
@@ -20,6 +20,12 @@ This map documents the current CMake configuration and the native source layout,
     │   ├── 📂 fs/
     │   │   ├── psarc_parser.cpp          # PSARC archive parsing
     │   │   ├── psarc_parser.h
+    │   │   ├── psarc_stream.cpp          # PSARC block stream helpers
+    │   │   ├── psarc_stream.h
+    │   │   ├── wad_stream.cpp            # WAD record parse + type-13 DDS extract (DXT1/3/5)
+    │   │   ├── wad_stream.h
+    │   │   ├── mesh_stream.cpp           # Non-tex WAD payload inventory (model candidates)
+    │   │   ├── mesh_stream.h
     │   │   ├── sfo_parser.cpp            # PARAM.SFO metadata parsing
     │   │   ├── sfo_parser.h
     │   │   ├── vfs.cpp                   # Guest-to-host virtual filesystem
@@ -41,7 +47,7 @@ This map documents the current CMake configuration and the native source layout,
     │   ├── 📂 stats/
     │   │   ├── host_stats.c              # Host/runtime statistics
     │   │   └── host_stats.h
-    │   ├── assets.cpp                    # cellFs + PSARC virtual open + ps3rt_psarc_* exports
+    │   ├── assets.cpp                    # cellFs + PSARC virtual open/read; boot-force WAD/TS; multi-PSARC audio probe
     │   ├── hle_hw_progress.cpp           # Hardware progress helpers
     │   ├── hle_kernel.cpp                # Kernel HLE and syscall implementation
     │   ├── hle_kernel.h
@@ -171,9 +177,11 @@ This map documents the current CMake configuration and the native source layout,
     │   ├── 📂 present_host/              # Unified OpenGL + DirectX 11 guest color presentation
     │   │   ├── rsx_present_host.c
     │   │   └── rsx_present_host.h
-    │   ├── 📂 texture_stream/            # # NV4097 tex offset/format stream for SW+backends
+    │   ├── 📂 texture_stream/            # NV4097 tex offset/format + host WAD seed
     │   │   ├── rsx_texture_stream.c
-    │   │   └── rsx_texture_stream.h
+    │   │   ├── rsx_texture_stream.h
+    │   │   ├── rsx_texture_seed.c         # Host RGBA seed from WAD DDS (tex=0 path)
+    │   │   └── rsx_texture_seed.h
     │   ├── 📂 render/
     │   │   ├── rsx_light_present.c       # Lightweight presentation path
     │   │   ├── rsx_light_present.h

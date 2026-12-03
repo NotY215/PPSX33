@@ -176,12 +176,10 @@ static void rsx_host_sw_draw(uint8_t* mem, uint32_t arg) {
             extern int rsx_texture_seed_get_rgba(const uint8_t** out_rgba, int* out_w, int* out_h, char* name_buf, int name_cap);
             const uint8_t* seedp = 0; int sw = 0, sh = 0;
             if (rsx_texture_seed_get_rgba(&seedp, &sw, &sh, 0, 0) && seedp && sw > 0) {
-                ps3rt_log("[rsx] sw-draw with tex=0 (using host-seed %dx%d) color=0x%x
-",
+                ps3rt_log("[rsx] sw-draw with tex=0 (using host-seed %dx%d) color=0x%x\n",
                           sw, sh, (unsigned)g_rsx.color_offset);
             } else {
-                ps3rt_log("[rsx] sw-draw with tex=0 (using procedural sample) color=0x%x
-",
+                ps3rt_log("[rsx] sw-draw with tex=0 (using procedural sample) color=0x%x\n",
                           (unsigned)g_rsx.color_offset);
             }
             ++s_notex;
