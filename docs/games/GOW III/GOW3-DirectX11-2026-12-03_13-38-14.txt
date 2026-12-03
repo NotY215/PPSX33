@@ -1,8 +1,8 @@
 PPSX33 run log
 mode=launch_in_game_folder
-api=OpenGL45
-file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-02_20-56-04.txt
-[ps3rt] log file (in_game_folder): E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-02_20-56-04.txt
+api=DirectX11
+file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-DirectX11-2026-12-03_13-38-14.txt
+[ps3rt] log file (in_game_folder): E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-DirectX11-2026-12-03_13-38-14.txt
 [stage] BOOT start
 [ps3rt] map seg0 VA=0x10000 filesz=0x4e76e0 memsz=0x4e76e0
 [ps3rt] map seg1 VA=0x500000 filesz=0x430c0 memsz=0x18f8a0
@@ -77,7 +77,27 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-02_20-56-
 [psarc] stream probe OK path="BAS100.TS" -> "/WAD/PS3_BE/BAS100.TS" usize=144834560 from E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\BAS.PSARC
 [psarc] N virtual open "/WAD/PS3_BE/BAS100.WAD" (usize=36349648) from E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\BAS.PSARC [boot-force]
 [psarc] XX-J inflate block bidx=2211 z=46211 -> 65536 logical=0x0
-[psarc] N virtual read ok path="/WAD/PS3_BE/BAS100.WAD" n=4096 head=00140000 [boot-force]
+[psarc] XX-J inflate block bidx=2212 z=60738 -> 65536 logical=0x10000
+[psarc] XX-J inflate block bidx=2213 z=57483 -> 65536 logical=0x20000
+[psarc] XX-J inflate block bidx=2214 z=55318 -> 65536 logical=0x30000
+[psarc] XX-J inflate block bidx=2215 z=55840 -> 65536 logical=0x40000
+[psarc] XX-J inflate block bidx=2216 z=55799 -> 65536 logical=0x50000
+[psarc] XX-J inflate block bidx=2217 z=55036 -> 65536 logical=0x60000
+[psarc] XX-J inflate block bidx=2218 z=56410 -> 65536 logical=0x70000
+[psarc] XX-J inflate block bidx=2219 z=57049 -> 65536 logical=0x80000
+[psarc] XX-J inflate block bidx=2220 z=60912 -> 65536 logical=0x90000
+[psarc] XX-J inflate block bidx=2221 z=64772 -> 65536 logical=0xa0000
+[psarc] XX-J inflate block bidx=2222 z=64367 -> 65536 logical=0xb0000
+[psarc] N virtual read ok path="/WAD/PS3_BE/BAS100.WAD" n=4194304 head=00140000 [boot-force]
+[mesh] note type=0 size=3165696 name=SBP_BAS100
+[mesh] note type=0 size=10240 name=SBP_bas_mus
+[mesh] note type=0 size=25856 name=SBP_bas_amb
+[mesh] scan records=55 tex=2 mesh_candidates=3 small=50 window=4194304
+[psarc] N virtual read ok path="/WAD/PS3_BE/BAS100.TS" n=8388608 [boot-force-ts]
+[wad] parse: 55 records in 4194304 bytes (first name=WAD_Bas100 type=0)
+[wad] tex extracted name=TXF54AEC5D.6A34A8D4.dds 2048x2048 DXT5 bytes=5592560
+[wad] dds_to_rgba: unsupported DXT5 placeholder tint 2048x2048
+[wad] host texture seed RGBA 2048x2048 from "/WAD/PS3_BE/BAS100.WAD" (DXT5) dds=5592560
 [stage] BOOT end
 [stage] PPU run start
 [hle] sys_ppu_thread/mutex/cond = partial (subset)
@@ -113,17 +133,15 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-02_20-56-
 [lv2] alloc VA=0x8001000 size=0x10000
 [gcm] labels  @ 0x8001000
 [lv2] alloc VA=0x8020000 size=0x100000
-[rsx] XXII-L API preference: OpenGL 4.5 (DirectX 11 secondary)
+[rsx] XXII-L API preference: DirectX 11 (OpenGL 4.5 secondary)
 [rsx] XX-O window title="PPSX33 presents GOW3"
-[rsx] OpenGL 4.5 compatibility context
-[rsx] OpenGL: shader fullscreen blit ready
-[rsx] OpenGL 4.5: context ready 720x560
-[rsx] host present ready 720x560 (OpenGL)
-[rsx] OpenGL present clear frame=1
+[rsx] DirectX11 init begin hwnd=00000000000605B6 720x560
+[rsx] DX11 ready 720x560 feature=0xb000 (nonblock present)
+[rsx] host present ready 720x560 (DirectX 11)
 [rsx] HWND pump thread started
-[rsx] OpenGL host present pulse #1
+[rsx] host present pulse #1 (render path live)
 [rsx] icons root=E:\GAMES_PS3\God of War III\PS3_GAME ICON0=ok PIC1=ok
-[rsx] init fifo=0x8020000 size=0x100000 backend=0 (guest-PUT probe ready)
+[rsx] init fifo=0x8020000 size=0x100000 backend=1 (guest-PUT probe ready)
 [lv2] alloc VA=0x8120000 size=0x4000
 [lv2] alloc VA=0x8130000 size=0x1000000
 [gcm] local_addr @ 0x8130000
@@ -135,17 +153,12 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-02_20-56-
 [ps3] Phase M touch-progress n=16384
 [pad] poll#3 btn=0x0000 sticks=0,0,0,0 L2=0 R2=0
 [ps3] Phase M touch-progress n=24576
-[rsx] OpenGL guest present frame=2 720x560 pitch=2880
-[rsx] OpenGL guest present frame=3 720x560 pitch=2880
 [rsx] sw-draw with tex=0 (using procedural sample) color=0x8130000
 [rsx] sw-rast draw_id=2 mode=4 first=0 count=3 tris=1 va0=0x8930000 tex=0x0 color=0x8130000
-[rsx] OpenGL guest present frame=4 720x560 pitch=2880
-[rsx] present_host backend=0 color=0x8130000 720x560 pitch=2880
+[rsx] present_host backend=1 color=0x8130000 720x560 pitch=2880
 [rsx] sw-draw with tex=0 (using procedural sample) color=0x8130000
 [rsx] sw-rast draw_id=2 mode=4 first=0 count=3 tris=1 va0=0x8930000 tex=0x0 color=0x8130000
-[rsx] OpenGL guest present frame=5 720x560 pitch=2880
-[rsx] present_host backend=0 color=0x8130000 720x560 pitch=2880
-[rsx] OpenGL guest present frame=6 720x560 pitch=2880
+[rsx] present_host backend=1 color=0x8130000 720x560 pitch=2880
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=1
 [gcm] inject CMDSTREAM color=0x8130000 va0=0x8930000 draw3
 [rsx] FIFO seed #1 put=0x68
@@ -153,30 +166,28 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-02_20-56-
 [ps3] Phase M touch-progress n=32768
 [ps3] Phase M touch-progress n=40960
 [ps3] Phase M touch-progress n=49152
-[rsx] OpenGL guest present frame=7 720x560 pitch=2880
-[rsx] OpenGL guest present frame=8 720x560 pitch=2880
 [rsx] sw-draw with tex=0 (using procedural sample) color=0x8130000
 [rsx] sw-rast draw_id=6 mode=4 first=0 count=3 tris=1 va0=0x8930000 tex=0x0 color=0x8130000
-[rsx] present_host backend=0 color=0x8130000 720x560 pitch=2880
+[rsx] present_host backend=1 color=0x8130000 720x560 pitch=2880
 [rsx] sw-draw with tex=0 (using procedural sample) color=0x8130000
 [rsx] sw-rast draw_id=6 mode=4 first=0 count=3 tris=1 va0=0x8930000 tex=0x0 color=0x8130000
-[rsx] present_host backend=0 color=0x8130000 720x560 pitch=2880
+[rsx] present_host backend=1 color=0x8130000 720x560 pitch=2880
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=2
 [gcm] inject CMDSTREAM color=0x8130000 va0=0x8930000 draw3
 [rsx] FIFO seed #2 put=0xd0
-[rsx] flip #1 guest=11 diag=12 draws=8 methods=52 packets=26 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
+[rsx] flip #1 guest=7 diag=12 draws=8 methods=52 packets=26 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
 [ps3] Phase M touch-progress n=57344
 [rsx] guest-PUT put=0xd0 get=0x0 ref=0xd0
 [gcm] boot FIFO assist ON (PS3RT_INJECT_SEED=0 to disable)
-[rsx] flip #2 guest=12 diag=12 draws=8 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
+[rsx] flip #2 guest=8 diag=12 draws=8 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
 [ps3] Phase M touch-progress n=65536
 [ps3] Phase M touch-progress n=73728
 [rsx] sw-draw with tex=0 (using procedural sample) color=0x8130000
 [rsx] sw-rast draw_id=10 mode=4 first=0 count=3 tris=1 va0=0x8930000 tex=0x0 color=0x8130000
-[rsx] present_host backend=0 color=0x8130000 720x560 pitch=2880
+[rsx] present_host backend=1 color=0x8130000 720x560 pitch=2880
 [rsx] sw-draw with tex=0 (using procedural sample) color=0x8130000
 [rsx] sw-rast draw_id=10 mode=4 first=0 count=3 tris=1 va0=0x8930000 tex=0x0 color=0x8130000
-[rsx] present_host backend=0 color=0x8130000 720x560 pitch=2880
+[rsx] present_host backend=1 color=0x8130000 720x560 pitch=2880
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=3
 [gcm] inject CMDSTREAM color=0x8130000 va0=0x8930000 draw3
 [rsx] FIFO seed #3 put=0x138
@@ -185,14 +196,14 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-02_20-56-
 [ps3] Phase M touch-progress n=98304
 [rsx] sw-draw with tex=0 (using procedural sample) color=0x8130000
 [rsx] sw-rast draw_id=14 mode=4 first=0 count=3 tris=1 va0=0x8930000 tex=0x0 color=0x8130000
-[rsx] present_host backend=0 color=0x8130000 720x560 pitch=2880
+[rsx] present_host backend=1 color=0x8130000 720x560 pitch=2880
 [rsx] sw-draw with tex=0 (using procedural sample) color=0x8130000
 [rsx] sw-rast draw_id=14 mode=4 first=0 count=3 tris=1 va0=0x8930000 tex=0x0 color=0x8130000
-[rsx] present_host backend=0 color=0x8130000 720x560 pitch=2880
+[rsx] present_host backend=1 color=0x8130000 720x560 pitch=2880
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=4
 [gcm] inject CMDSTREAM color=0x8130000 va0=0x8930000 draw3
 [rsx] FIFO seed #4 put=0x1a0
-[rsx] flip #3 guest=23 diag=24 draws=16 methods=52 packets=26 known=52 unk=0 put=0x1a0 get=0x1a0 color=0x8130000 720x560
+[rsx] flip #3 guest=15 diag=24 draws=16 methods=52 packets=26 known=52 unk=0 put=0x1a0 get=0x1a0 color=0x8130000 720x560
 [rsx] sw-rast draw_id=18 mode=4 first=0 count=3 tris=1 va0=0x8930000 tex=0x0 color=0x8130000
 [rsx] sw-rast draw_id=18 mode=4 first=0 count=3 tris=1 va0=0x8930000 tex=0x0 color=0x8130000
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=5
@@ -200,78 +211,123 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-02_20-56-
 [rsx] FIFO seed #5 put=0x208
 [rsx] guest-PUT put=0x208 get=0x0 ref=0x208
 [gcm] XXIV-B guest put=0x208 get=0x0
-[rsx] flip #4 guest=29 diag=30 draws=20 methods=26 packets=13 known=65 unk=0 put=0x208 get=0x208 color=0x8130000 720x560
+[rsx] flip #4 guest=19 diag=30 draws=20 methods=26 packets=13 known=65 unk=0 put=0x208 get=0x208 color=0x8130000 720x560
 [rsx] sw-rast draw_id=22 mode=4 first=0 count=3 tris=1 va0=0x8930000 tex=0x0 color=0x8130000
-[rsx] OpenGL guest present frame=33 720x560 pitch=2880
 [rsx] sw-rast draw_id=22 mode=4 first=0 count=3 tris=1 va0=0x8930000 tex=0x0 color=0x8130000
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=6
 [gcm] inject CMDSTREAM color=0x8130000 va0=0x8930000 draw3
 [rsx] FIFO seed #6 put=0x270
-[rsx] flip #5 guest=35 diag=36 draws=24 methods=26 packets=13 known=78 unk=0 put=0x270 get=0x270 color=0x8130000 720x560
+[rsx] flip #5 guest=23 diag=36 draws=24 methods=26 packets=13 known=78 unk=0 put=0x270 get=0x270 color=0x8130000 720x560
 [rsx] sw-rast draw_id=26 mode=4 first=0 count=3 tris=1 va0=0x8930000 tex=0x0 color=0x8130000
 [rsx] sw-rast draw_id=26 mode=4 first=0 count=3 tris=1 va0=0x8930000 tex=0x0 color=0x8130000
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=7
 [gcm] inject CMDSTREAM color=0x8130000 va0=0x8930000 draw3
 [rsx] guest-PUT put=0x2d8 get=0x0 ref=0x2d8
 [gcm] XXIV-B guest put=0x2d8 get=0x0
-[rsx] flip #6 guest=41 diag=42 draws=28 methods=26 packets=13 known=91 unk=0 put=0x2d8 get=0x2d8 color=0x8130000 720x560
+[rsx] flip #6 guest=27 diag=42 draws=28 methods=26 packets=13 known=91 unk=0 put=0x2d8 get=0x2d8 color=0x8130000 720x560
 [rsx] sw-rast draw_id=30 mode=4 first=0 count=3 tris=1 va0=0x8930000 tex=0x0 color=0x8130000
 [rsx] sw-rast draw_id=30 mode=4 first=0 count=3 tris=1 va0=0x8930000 tex=0x0 color=0x8130000
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=8
 [gcm] inject CMDSTREAM color=0x8130000 va0=0x8930000 draw3
-[rsx] flip #7 guest=47 diag=48 draws=32 methods=26 packets=13 known=104 unk=0 put=0x340 get=0x340 color=0x8130000 720x560
+[rsx] flip #7 guest=31 diag=48 draws=32 methods=26 packets=13 known=104 unk=0 put=0x340 get=0x340 color=0x8130000 720x560
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=9
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=10
-[rsx] flip #8 guest=58 diag=60 draws=40 methods=52 packets=26 known=130 unk=0 put=0x410 get=0x410 color=0x8130000 720x560
+[rsx] flip #8 guest=38 diag=60 draws=40 methods=52 packets=26 known=130 unk=0 put=0x410 get=0x410 color=0x8130000 720x560
 [rsx] guest-PUT put=0x410 get=0x0 ref=0x410
 [gcm] inject OFF — guest PUT stream (put=0x410 get=0x0)
 [gcm] XXIV-B guest put=0x410 get=0x0
-[rsx] flip #9 guest=59 diag=60 draws=40 methods=0 packets=0 known=130 unk=0 put=0x410 get=0x410 color=0x8130000 720x560
-[rsx] OpenGL guest present frame=65 720x560 pitch=2880
+[rsx] flip #9 guest=39 diag=60 draws=40 methods=0 packets=0 known=130 unk=0 put=0x410 get=0x410 color=0x8130000 720x560
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=11
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=12
-[rsx] flip #10 guest=70 diag=72 draws=48 methods=52 packets=26 known=156 unk=0 put=0x4e0 get=0x4e0 color=0x8130000 720x560
+[rsx] flip #10 guest=46 diag=72 draws=48 methods=52 packets=26 known=156 unk=0 put=0x4e0 get=0x4e0 color=0x8130000 720x560
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=13
 [rsx] guest-PUT put=0x548 get=0x0 ref=0x548
 [gcm] XXIV-B guest put=0x548 get=0x0
-[rsx] flip #11 guest=76 diag=78 draws=52 methods=26 packets=13 known=169 unk=0 put=0x548 get=0x548 color=0x8130000 720x560
+[rsx] flip #11 guest=50 diag=78 draws=52 methods=26 packets=13 known=169 unk=0 put=0x548 get=0x548 color=0x8130000 720x560
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=14
-[rsx] flip #12 guest=82 diag=84 draws=56 methods=26 packets=13 known=182 unk=0 put=0x5b0 get=0x5b0 color=0x8130000 720x560
+[rsx] flip #12 guest=54 diag=84 draws=56 methods=26 packets=13 known=182 unk=0 put=0x5b0 get=0x5b0 color=0x8130000 720x560
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=15
 [rsx] guest-PUT put=0x618 get=0x0 ref=0x618
 [gcm] XXIV-B guest put=0x618 get=0x0
-[rsx] flip #13 guest=88 diag=90 draws=60 methods=26 packets=13 known=195 unk=0 put=0x618 get=0x618 color=0x8130000 720x560
+[rsx] flip #13 guest=58 diag=90 draws=60 methods=26 packets=13 known=195 unk=0 put=0x618 get=0x618 color=0x8130000 720x560
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=16
 [rsx] FIFO seed #16 put=0x680
-[rsx] flip #14 guest=94 diag=96 draws=64 methods=26 packets=13 known=208 unk=0 put=0x680 get=0x680 color=0x8130000 720x560
-[rsx] OpenGL guest present frame=97 720x560 pitch=2880
+[rsx] flip #14 guest=62 diag=96 draws=64 methods=26 packets=13 known=208 unk=0 put=0x680 get=0x680 color=0x8130000 720x560
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=17
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=18
-[rsx] flip #15 guest=105 diag=108 draws=72 methods=52 packets=26 known=234 unk=0 put=0x750 get=0x750 color=0x8130000 720x560
+[rsx] flip #15 guest=69 diag=108 draws=72 methods=52 packets=26 known=234 unk=0 put=0x750 get=0x750 color=0x8130000 720x560
 [rsx] guest-PUT put=0x750 get=0x0 ref=0x750
 [gcm] XXIV-B guest put=0x750 get=0x0
-[rsx] flip #16 guest=106 diag=108 draws=72 methods=0 packets=0 known=234 unk=0 put=0x750 get=0x750 color=0x8130000 720x560
+[rsx] flip #16 guest=70 diag=108 draws=72 methods=0 packets=0 known=234 unk=0 put=0x750 get=0x750 color=0x8130000 720x560
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=19
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=20
-[rsx] flip #17 guest=117 diag=120 draws=80 methods=52 packets=26 known=260 unk=0 put=0x820 get=0x820 color=0x8130000 720x560
+[rsx] flip #17 guest=77 diag=120 draws=80 methods=52 packets=26 known=260 unk=0 put=0x820 get=0x820 color=0x8130000 720x560
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=21
 [rsx] guest-PUT put=0x888 get=0x0 ref=0x888
 [gcm] XXIV-B guest put=0x888 get=0x0
-[rsx] flip #18 guest=123 diag=126 draws=84 methods=26 packets=13 known=273 unk=0 put=0x888 get=0x888 color=0x8130000 720x560
+[rsx] flip #18 guest=81 diag=126 draws=84 methods=26 packets=13 known=273 unk=0 put=0x888 get=0x888 color=0x8130000 720x560
 [e2e] XXV-J checklist
 [e2e]   boot_mem=OK gcm=1 pad_init=0
 [e2e]   flips=7 ppu_slices=65 spu_ticks=49
 [e2e]   fs/audio/save/pad services installed (I)
 [e2e]   remaining: guest RSX geometry (K), wild-pc stability (L)
-[rsx] OpenGL guest present frame=129 720x560 pitch=2880
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=22
+[rsx] flip #19 guest=85 diag=132 draws=88 methods=26 packets=13 known=286 unk=0 put=0x8f0 get=0x8f0 color=0x8130000 720x560
+[rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=23
+[rsx] guest-PUT put=0x958 get=0x0 ref=0x958
+[gcm] XXIV-B guest put=0x958 get=0x0
+[rsx] flip #20 guest=89 diag=138 draws=92 methods=26 packets=13 known=299 unk=0 put=0x958 get=0x958 color=0x8130000 720x560
+[rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=24
+[rsx] flip #21 guest=93 diag=144 draws=96 methods=26 packets=13 known=312 unk=0 put=0x9c0 get=0x9c0 color=0x8130000 720x560
+[rsx] flip #22 guest=100 diag=156 draws=104 methods=52 packets=26 known=338 unk=0 put=0xa90 get=0xa90 color=0x8130000 720x560
+[rsx] guest-PUT put=0xa90 get=0x0 ref=0xa90
+[gcm] XXIV-B guest put=0xa90 get=0x0
+[rsx] flip #23 guest=101 diag=156 draws=104 methods=0 packets=0 known=338 unk=0 put=0xa90 get=0xa90 color=0x8130000 720x560
+[rsx] flip #24 guest=108 diag=168 draws=112 methods=52 packets=26 known=364 unk=0 put=0xb60 get=0xb60 color=0x8130000 720x560
+[rsx] guest-PUT put=0xbc8 get=0x0 ref=0xbc8
+[gcm] XXIV-B guest put=0xbc8 get=0x0
+[rsx] flip #25 guest=112 diag=174 draws=116 methods=26 packets=13 known=377 unk=0 put=0xbc8 get=0xbc8 color=0x8130000 720x560
+[rsx] flip #26 guest=116 diag=180 draws=120 methods=26 packets=13 known=390 unk=0 put=0xc30 get=0xc30 color=0x8130000 720x560
+[rsx] guest-PUT put=0xc98 get=0x0 ref=0xc98
+[gcm] XXIV-B guest put=0xc98 get=0x0
+[rsx] flip #27 guest=120 diag=186 draws=124 methods=26 packets=13 known=403 unk=0 put=0xc98 get=0xc98 color=0x8130000 720x560
+[rsx] FIFO seed #32 put=0xd00
+[rsx] flip #28 guest=124 diag=192 draws=128 methods=26 packets=13 known=416 unk=0 put=0xd00 get=0xd00 color=0x8130000 720x560
+[rsx] flip #29 guest=131 diag=204 draws=136 methods=52 packets=26 known=442 unk=0 put=0xdd0 get=0xdd0 color=0x8130000 720x560
+[rsx] guest-PUT put=0xdd0 get=0x0 ref=0xdd0
+[gcm] XXIV-B guest put=0xdd0 get=0x0
+[rsx] flip #30 guest=132 diag=204 draws=136 methods=0 packets=0 known=442 unk=0 put=0xdd0 get=0xdd0 color=0x8130000 720x560
+[rsx] flip #31 guest=139 diag=216 draws=144 methods=52 packets=26 known=468 unk=0 put=0xea0 get=0xea0 color=0x8130000 720x560
+[rsx] guest-PUT put=0xf08 get=0x0 ref=0xf08
+[rsx] flip #32 guest=143 diag=222 draws=148 methods=26 packets=13 known=481 unk=0 put=0xf08 get=0xf08 color=0x8130000 720x560
+[rsx] guest-PUT put=0xfd8 get=0x0 ref=0xfd8
+[rsx] guest-PUT put=0x1110 get=0x0 ref=0x1110
+[rsx] guest-PUT put=0x1248 get=0x0 ref=0x1248
+[rsx] guest-PUT put=0x1318 get=0x0 ref=0x1318
+[rsx] FIFO seed #48 put=0x1380
+[rsx] guest-PUT put=0x1450 get=0x0 ref=0x1450
+[rsx] guest-PUT put=0x1588 get=0x0 ref=0x1588
+[rsx] guest-PUT put=0x1658 get=0x0 ref=0x1658
+[rsx] guest-PUT put=0x1790 get=0x0 ref=0x1790
+[rsx] guest-PUT put=0x18c8 get=0x0 ref=0x18c8
+[rsx] guest-PUT put=0x1998 get=0x0 ref=0x1998
+[rsx] FIFO seed #64 put=0x1a00
+[rsx] guest-PUT put=0x1ad0 get=0x0 ref=0x1ad0
+[rsx] guest-PUT put=0x1c08 get=0x0 ref=0x1c08
+[rsx] guest-PUT put=0x1cd8 get=0x0 ref=0x1cd8
+[rsx] guest-PUT put=0x1e10 get=0x0 ref=0x1e10
+[rsx] guest-PUT put=0x1f48 get=0x0 ref=0x1f48
+[rsx] guest-PUT put=0x2018 get=0x0 ref=0x2018
+[rsx] FIFO seed #80 put=0x2080
+[rsx] guest-PUT put=0x2150 get=0x0 ref=0x2150
+[rsx] guest-PUT put=0x2288 get=0x0 ref=0x2288
+[rsx] FIFO seed #96 put=0x2700
+[rsx] FIFO seed #112 put=0x2d80
+[rsx] FIFO seed #128 put=0x3400
 [stage] EXIT requested
 [ps3rt] exit requested
 [stage] EXIT requested
 [ps3rt] exit requested
-[stage] EXIT requested
-[ps3rt] exit requested
-[rsx] flip #19 guest=129 diag=132 draws=88 methods=26 packets=13 known=286 unk=0 put=0x8f0 get=0x8f0 color=0x8130000 720x560
 [ps3rt] force exit
 
 --- log end ---
