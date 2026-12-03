@@ -28,6 +28,8 @@ This map documents the current CMake configuration and the native source layout,
     │   │   ├── mesh_stream.h
     │   │   ├── asset_stream_catalog.cpp   # Classify TOC names: tex/audio/video/mesh/anim/path/uv/json
     │   │   ├── asset_stream_catalog.h
+    │   │   ├── stream_window_cache.c     # Sliding read window for linked PSARC/WAD streams
+    │   │   ├── stream_window_cache.h
     │   │   ├── sfo_parser.cpp            # PARAM.SFO metadata parsing
     │   │   ├── sfo_parser.h
     │   │   ├── vfs.cpp                   # Guest-to-host virtual filesystem

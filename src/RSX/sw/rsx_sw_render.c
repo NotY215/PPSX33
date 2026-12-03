@@ -1,4 +1,4 @@
-#include "rsx_texture_seed.h"
+#include "texture_stream/rsx_texture_seed.h"
 #include "rsx_sw_render.h"
 #include <string.h>
 #include <math.h>

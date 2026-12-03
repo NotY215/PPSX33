@@ -68,6 +68,9 @@ set(PPSX33_COMMON_INCLUDES
   ${CMAKE_SOURCE_DIR}/src/RSX/frag
   ${CMAKE_SOURCE_DIR}/src/RSX/render
   ${CMAKE_SOURCE_DIR}/src/RSX/resolution
+  ${CMAKE_SOURCE_DIR}/src/RSX/texture_stream
+  ${CMAKE_SOURCE_DIR}/src/RSX/present_host
+  ${CMAKE_SOURCE_DIR}/src/core/fs
   ${CMAKE_SOURCE_DIR}/src/core/stats
   ${CMAKE_SOURCE_DIR}/src/RSX/Backends/OpenGL
   ${CMAKE_SOURCE_DIR}/src/RSX/Backends/DirectX
@@ -81,6 +84,7 @@ if(WIN32)
     src/core/fs/wad_stream.cpp
     src/core/fs/mesh_stream.cpp
     src/core/fs/asset_stream_catalog.cpp
+    src/core/fs/stream_window_cache.c
     src/core/fs/psarc_stream.cpp
     src/RSX/rsx_device.cpp
     src/core/import/import_stub_map.c

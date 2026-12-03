@@ -9,7 +9,7 @@
 #include "rsx_present_policy.h"
 #include "rsx_draw_batch.h"
 #include "rsx_sw_render.h"
-#include "rsx_texture_seed.h"
+#include "texture_stream/rsx_texture_seed.h"
 #include "texture_stream/rsx_texture_stream.h"
 #include "present_host/rsx_present_host.h"
 #include "rsx_surface_fmt.h"
