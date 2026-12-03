@@ -1205,6 +1205,7 @@ extern "C" void rsx_texture_seed_set_rgba(const void* rgba, int width, int heigh
 extern "C" int wad_stream_extract_first_dds(const uint8_t* wad, size_t wad_size,
     const uint8_t* ts, size_t ts_size, uint8_t** dds_out, size_t* dds_size,
     int* out_w, int* out_h, char* fourcc4);
+extern "C" int mesh_stream_scan_wad(const uint8_t* wad, size_t wad_size);
 extern "C" int wad_stream_dds_to_rgba(const uint8_t* dds, size_t dds_size,
     uint8_t** rgba_out, int* out_w, int* out_h);
 extern "C" int wad_stream_parse_records(const uint8_t* data, size_t size, void* out, int max_out);
@@ -1304,6 +1305,7 @@ static void psarc_force_boot_stream_once(void) {
               wad_ent.name.c_str(), nwad,
               wad_buf[0], wad_buf[1], wad_buf[2], wad_buf[3]);
     rsx_texture_seed_set(wad_buf.data(), nwad, wad_ent.name.c_str());
+    mesh_stream_scan_wad(wad_buf.data(), nwad);
 
     int ts_ai = -1, ts_ei = -1;
     for (int i = 0; ts_paths[i]; ++i) {

@@ -79,6 +79,7 @@ if(WIN32)
     src/core/hle_kernel.cpp
     src/core/assets.cpp
     src/core/fs/wad_stream.cpp
+    src/core/fs/mesh_stream.cpp
     src/core/fs/psarc_stream.cpp
     src/RSX/rsx_device.cpp
     src/core/import/import_stub_map.c
@@ -177,6 +178,8 @@ if(WIN32)
     PPSX33_RENDER_BUILD=1
     PPSX33_RES_BUILD=1)
   if(MSVC)
+  add_compile_options(/MP)
+  # /MP: multi-process parallel C/C++ compile
     target_compile_options(ps3rt PRIVATE /bigobj)
   endif()
   target_link_libraries(ps3rt PRIVATE

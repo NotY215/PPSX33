@@ -1,3 +1,4 @@
+/* GOW WAD streaming parse (porter). Oracle: GOW3_WAD_Extractor type-13 / DDS. */
 #include "wad_stream.h"
 #include <cstring>
 #include <cstdlib>
@@ -7,10 +8,12 @@ static uint16_t u16be(const uint8_t* p) {
     return (uint16_t)((p[0] << 8) | p[1]);
 }
 static uint32_t u32be(const uint8_t* p) {
-    return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3];
+    return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) |
+           ((uint32_t)p[2] << 8) | (uint32_t)p[3];
 }
 static uint32_t u32le(const uint8_t* p) {
-    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) |
+           ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
 }
 static uint32_t align16(uint32_t v) { return (v + 15u) & ~15u; }
 
@@ -25,7 +28,8 @@ int wad_stream_parse_records(const uint8_t* data, size_t size,
         size_t remaining = size - offset;
         if (remaining < WAD_HEADER_SIZE) {
             int nonzero = 0;
-            for (size_t i = 0; i < remaining; ++i) if (data[offset + i]) nonzero = 1;
+            for (size_t i = 0; i < remaining; ++i)
+                if (data[offset + i]) nonzero = 1;
             if (!nonzero) break;
             return n > 0 ? n : -1;
         }
@@ -40,8 +44,7 @@ int wad_stream_parse_records(const uint8_t* data, size_t size,
         r.file_type = (uint16_t)(raw_ft & 0x1FFF);
         r.payload_offset = (uint32_t)(offset + WAD_HEADER_SIZE);
         r.payload_size = (block_type == 0) ? 0u : value;
-        size_t name_end = offset + 8;
-        for (int i = 0; i < 55 && name_end + (size_t)i < offset + 64; ++i) {
+        for (int i = 0; i < 55; ++i) {
             char c = (char)data[offset + 8 + (size_t)i];
             if (!c) break;
             r.name[i] = c;
@@ -62,8 +65,8 @@ int wad_stream_parse_records(const uint8_t* data, size_t size,
 static int dds_mip_size(int width, int height, const char* fourcc) {
     if (std::strncmp(fourcc, "DXT1", 4) == 0 || std::strncmp(fourcc, "ATI1", 4) == 0)
         return ((width + 3) / 4) * ((height + 3) / 4) * 8;
-    if (std::strncmp(fourcc, "DXT3", 4) == 0 || std::strncmp(fourcc, "DXT5", 4) == 0 ||
-        std::strncmp(fourcc, "DXT2", 4) == 0 || std::strncmp(fourcc, "DXT4", 4) == 0)
+    if (std::strncmp(fourcc, "DXT2", 4) == 0 || std::strncmp(fourcc, "DXT3", 4) == 0 ||
+        std::strncmp(fourcc, "DXT4", 4) == 0 || std::strncmp(fourcc, "DXT5", 4) == 0)
         return ((width + 3) / 4) * ((height + 3) / 4) * 16;
     return width * height * 4;
 }
@@ -82,15 +85,17 @@ int wad_stream_extract_first_dds(const uint8_t* wad, size_t wad_size,
     }
     ps3rt_log("[wad] parse: %d records in %zu bytes (first name=%s type=%u)\n",
               n, wad_size, recs[0].name, (unsigned)recs[0].file_type);
+
     for (int i = 0; i < n; ++i) {
         if (recs[i].file_type != WAD_TEXTURE_TYPE) continue;
         if (recs[i].payload_size < 128) continue;
         const uint8_t* payload = wad + recs[i].payload_offset;
         size_t psz = recs[i].payload_size;
-        /* Find DDS magic in payload */
+
         size_t dds_off = (size_t)-1;
         for (size_t o = 0; o + 4 <= psz; ++o) {
-            if (payload[o] == 'D' && payload[o + 1] == 'D' && payload[o + 2] == 'S' && payload[o + 3] == ' ') {
+            if (payload[o] == 'D' && payload[o + 1] == 'D' &&
+                payload[o + 2] == 'S' && payload[o + 3] == ' ') {
                 dds_off = o;
                 break;
             }
@@ -98,13 +103,13 @@ int wad_stream_extract_first_dds(const uint8_t* wad, size_t wad_size,
         if (dds_off == (size_t)-1 || dds_off + 128 > psz) {
             static int s_nodds = 0;
             if (s_nodds < 8) {
-                ps3rt_log("[wad] type-13 "%s" payload=%u but no DDS magic in window
-",
+                ps3rt_log("[wad] type-13 name=%s payload=%u but no DDS magic in window\n",
                           recs[i].name, (unsigned)recs[i].payload_size);
                 ++s_nodds;
             }
             continue;
         }
+
         const uint8_t* dds = payload + dds_off;
         int height = (int)u32le(dds + 12);
         int width = (int)u32le(dds + 16);
@@ -132,20 +137,19 @@ int wad_stream_extract_first_dds(const uint8_t* wad, size_t wad_size,
 
         const uint8_t* inline_data = dds + 128;
         size_t inline_len = psz - dds_off - 128;
-
         std::vector<uint8_t> rebuilt;
         rebuilt.insert(rebuilt.end(), dds, dds + 128);
 
         if (stream_offset == 0xFFFFFFFFu) {
             if (inline_len < (size_t)expected) {
-                ps3rt_log("[wad] tex \"%s\" %dx%d %s inline short %zu need %d\n",
+                ps3rt_log("[wad] tex name=%s %dx%d %s inline short %zu need %d\n",
                           recs[i].name, width, height, fcc, inline_len, expected);
                 continue;
             }
             rebuilt.insert(rebuilt.end(), inline_data, inline_data + expected);
         } else {
             if (!ts || !ts_size) {
-                ps3rt_log("[wad] tex \"%s\" needs TS stream_off=0x%x (TS not loaded yet)\n",
+                ps3rt_log("[wad] tex name=%s needs TS stream_off=0x%x (TS not loaded yet)\n",
                           recs[i].name, stream_offset);
                 continue;
             }
@@ -169,7 +173,7 @@ int wad_stream_extract_first_dds(const uint8_t* wad, size_t wad_size,
         if (out_w) *out_w = width;
         if (out_h) *out_h = height;
         if (fourcc4) std::memcpy(fourcc4, fcc, 4);
-        ps3rt_log("[wad] tex extracted \"%s\" %dx%d %s bytes=%zu\n",
+        ps3rt_log("[wad] tex extracted name=%s %dx%d %s bytes=%zu\n",
                   recs[i].name, width, height, fcc, rebuilt.size());
         return 1;
     }
@@ -177,7 +181,6 @@ int wad_stream_extract_first_dds(const uint8_t* wad, size_t wad_size,
     return 0;
 }
 
-/* Minimal DXT1 block decode */
 static void dxt1_decode_block(const uint8_t* blk, uint8_t* out4x4_rgba) {
     uint16_t c0 = (uint16_t)(blk[0] | (blk[1] << 8));
     uint16_t c1 = (uint16_t)(blk[2] | (blk[3] << 8));
@@ -190,13 +193,20 @@ static void dxt1_decode_block(const uint8_t* blk, uint8_t* out4x4_rgba) {
     expand(c0, &r[0], &g[0], &b[0]);
     expand(c1, &r[1], &g[1], &b[1]);
     if (c0 > c1) {
-        r[2] = (uint8_t)((2 * r[0] + r[1]) / 3); g[2] = (uint8_t)((2 * g[0] + g[1]) / 3); b[2] = (uint8_t)((2 * b[0] + b[1]) / 3);
-        r[3] = (uint8_t)((r[0] + 2 * r[1]) / 3); g[3] = (uint8_t)((g[0] + 2 * g[1]) / 3); b[3] = (uint8_t)((b[0] + 2 * b[1]) / 3);
+        r[2] = (uint8_t)((2 * r[0] + r[1]) / 3);
+        g[2] = (uint8_t)((2 * g[0] + g[1]) / 3);
+        b[2] = (uint8_t)((2 * b[0] + b[1]) / 3);
+        r[3] = (uint8_t)((r[0] + 2 * r[1]) / 3);
+        g[3] = (uint8_t)((g[0] + 2 * g[1]) / 3);
+        b[3] = (uint8_t)((b[0] + 2 * b[1]) / 3);
     } else {
-        r[2] = (uint8_t)((r[0] + r[1]) / 2); g[2] = (uint8_t)((g[0] + g[1]) / 2); b[2] = (uint8_t)((b[0] + b[1]) / 2);
+        r[2] = (uint8_t)((r[0] + r[1]) / 2);
+        g[2] = (uint8_t)((g[0] + g[1]) / 2);
+        b[2] = (uint8_t)((b[0] + b[1]) / 2);
         r[3] = 0; g[3] = 0; b[3] = 0;
     }
-    uint32_t bits = (uint32_t)blk[4] | ((uint32_t)blk[5] << 8) | ((uint32_t)blk[6] << 16) | ((uint32_t)blk[7] << 24);
+    uint32_t bits = (uint32_t)blk[4] | ((uint32_t)blk[5] << 8) |
+                    ((uint32_t)blk[6] << 16) | ((uint32_t)blk[7] << 24);
     for (int i = 0; i < 16; ++i) {
         int idx = (bits >> (i * 2)) & 3;
         out4x4_rgba[i * 4 + 0] = r[idx];
@@ -220,6 +230,7 @@ int wad_stream_dds_to_rgba(const uint8_t* dds, size_t dds_size,
     size_t need = (size_t)width * (size_t)height * 4u;
     uint8_t* rgba = (uint8_t*)std::malloc(need);
     if (!rgba) return 0;
+
     if (std::strncmp(fcc, "DXT1", 4) == 0) {
         int bw = (width + 3) / 4, bh = (height + 3) / 4;
         size_t blocks = (size_t)bw * (size_t)bh;
@@ -234,23 +245,23 @@ int wad_stream_dds_to_rgba(const uint8_t* dds, size_t dds_size,
                     for (int px = 0; px < 4; ++px) {
                         int x = bx * 4 + px;
                         if (x >= width) continue;
-                        std::memcpy(rgba + ((size_t)y * width + x) * 4, block + (py * 4 + px) * 4, 4);
+                        std::memcpy(rgba + ((size_t)y * width + x) * 4,
+                                    block + (py * 4 + px) * 4, 4);
                     }
                 }
             }
         }
     } else if (fcc[0] == 0 && fcc[1] == 0 && fcc[2] == 0 && fcc[3] == 0) {
-        /* Uncompressed: assume 32bpp BGRA/RGBA top mip */
         size_t row = (size_t)width * 4u;
         if (avail < row * (size_t)height) { std::free(rgba); return 0; }
         for (int y = 0; y < height; ++y)
             std::memcpy(rgba + (size_t)y * row, src + (size_t)y * row, row);
     } else {
-        /* Unsupported FourCC: fill distinctive magenta so SW path shows non-procedural */
         for (size_t i = 0; i < need; i += 4) {
             rgba[i] = 200; rgba[i + 1] = 40; rgba[i + 2] = 180; rgba[i + 3] = 255;
         }
-        ps3rt_log("[wad] dds_to_rgba: unsupported %s — placeholder tint %dx%d\n", fcc, width, height);
+        ps3rt_log("[wad] dds_to_rgba: unsupported %s placeholder tint %dx%d\n",
+                  fcc, width, height);
     }
     *rgba_out = rgba;
     if (out_w) *out_w = width;
