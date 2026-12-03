@@ -63,6 +63,16 @@ AssetStreamKind asset_stream_classify_name(const char* name) {
         return ASSET_KIND_MESH;
     if (contains(n, "scr_") || ends_with(n, ".lua") || ends_with(n, ".bin"))
         return ASSET_KIND_SCRIPT;
+    if (contains(n, "mat") || contains(n, "mtl") || contains(n, "material"))
+        return ASSET_KIND_MATERIAL;
+    if (contains(n, "fx") || contains(n, "vfx") || contains(n, "particle") || contains(n, "effect"))
+        return ASSET_KIND_EFFECT;
+    if (contains(n, "col") || contains(n, "collision") || contains(n, "phys"))
+        return ASSET_KIND_COLLISION;
+    if (contains(n, "cam") || contains(n, "camera"))
+        return ASSET_KIND_CAMERA;
+    if (contains(n, "light") || contains(n, "lgt") || contains(n, "probe"))
+        return ASSET_KIND_LIGHTING;
     return ASSET_KIND_OTHER;
 }
 
@@ -79,6 +89,11 @@ const char* asset_stream_kind_name(AssetStreamKind k) {
     case ASSET_KIND_WAD: return "wad";
     case ASSET_KIND_TS: return "ts";
     case ASSET_KIND_SCRIPT: return "script";
+    case ASSET_KIND_MATERIAL: return "material";
+    case ASSET_KIND_EFFECT: return "effect";
+    case ASSET_KIND_COLLISION: return "collision";
+    case ASSET_KIND_CAMERA: return "camera";
+    case ASSET_KIND_LIGHTING: return "lighting";
     case ASSET_KIND_OTHER: return "other";
     default: return "unknown";
     }

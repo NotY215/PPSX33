@@ -174,7 +174,7 @@ static void rsx_host_sw_draw(uint8_t* mem, uint32_t arg) {
     else {
         static int s_notex;
         if (s_notex < 8) {
-            extern "C" int rsx_texture_seed_get_rgba(const uint8_t** out_rgba, int* out_w, int* out_h, char* name_buf, int name_cap);
+            /* rsx_texture_seed_get_rgba from texture_stream/rsx_texture_seed.h (extern C) */
             const uint8_t* seedp = 0; int sw = 0, sh = 0;
             if (rsx_texture_seed_get_rgba(&seedp, &sw, &sh, 0, 0) && seedp && sw > 0) {
                 ps3rt_log("[rsx] sw-draw with tex=0 (using host-seed %dx%d) color=0x%x\n",
