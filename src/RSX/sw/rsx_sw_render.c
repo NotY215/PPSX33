@@ -1,3 +1,4 @@
+#include "rsx_texture_seed.h"
 #include "rsx_sw_render.h"
 #include <string.h>
 #include <math.h>
@@ -52,7 +53,6 @@ static void put_px(uint8_t* fb, uint32_t pitch, uint32_t w, uint32_t h,
     p[0] = r; p[1] = g; p[2] = b; p[3] = 255;
 }
 
-extern int rsx_texture_seed_get_rgba(const uint8_t** out_rgba, int* out_w, int* out_h, char* name_buf, int name_cap);
 
 static void sample_tex(const rsx_sw_tex* t, const uint8_t* mem, size_t msz,
                        float u, float v, uint8_t* out_rgb) {

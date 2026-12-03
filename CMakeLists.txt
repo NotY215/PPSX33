@@ -80,6 +80,7 @@ if(WIN32)
     src/core/assets.cpp
     src/core/fs/wad_stream.cpp
     src/core/fs/mesh_stream.cpp
+    src/core/fs/asset_stream_catalog.cpp
     src/core/fs/psarc_stream.cpp
     src/RSX/rsx_device.cpp
     src/core/import/import_stub_map.c

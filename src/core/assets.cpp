@@ -1351,6 +1351,33 @@ static void psarc_boot_stream_all_linked(void) {
               streamed, parsed, arcs);
 }
 
+
+extern "C" int asset_stream_classify_name(const char* name);
+extern "C" const char* asset_stream_kind_name(int k);
+
+static void psarc_boot_asset_kind_inventory(void) {
+    static int done = 0;
+    if (done) return;
+    done = 1;
+    int counts[16] = {};
+    size_t total = 0;
+    for (size_t ai = 0; ai < g_psarcs.size(); ++ai) {
+        for (size_t ei = 0; ei < g_psarcs[ai].entries.size(); ++ei) {
+            const auto& name = g_psarcs[ai].entries[ei].name;
+            if (name.empty() || name == "(names)") continue;
+            int k = asset_stream_classify_name(name.c_str());
+            if (k < 0 || k > 15) k = 0;
+            counts[k]++;
+            ++total;
+        }
+    }
+    ps3rt_log("[asset] TOC inventory entries=%zu archives=%zu\n", total, g_psarcs.size());
+    for (int k = 1; k <= 12; ++k) {
+        if (counts[k])
+            ps3rt_log("[asset]   kind=%s count=%d\n", asset_stream_kind_name(k), counts[k]);
+    }
+}
+
 static void psarc_force_boot_stream_once(void) {
     static int done = 0;
     if (done) return;
@@ -1445,6 +1472,7 @@ PS3RT_API void ps3rt_assets_boot_scan(void) {
     zlib_load();
     psarc_scan_game_root();
     psarc_force_boot_stream_once();
+    psarc_boot_asset_kind_inventory();
     psarc_boot_stream_all_linked();
 }
 

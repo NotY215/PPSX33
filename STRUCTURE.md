@@ -26,6 +26,8 @@ This map documents the current CMake configuration and the native source layout,
     │   │   ├── wad_stream.h
     │   │   ├── mesh_stream.cpp           # Non-tex WAD payload inventory (model candidates)
     │   │   ├── mesh_stream.h
+    │   │   ├── asset_stream_catalog.cpp   # Classify TOC names: tex/audio/video/mesh/anim/path/uv/json
+    │   │   ├── asset_stream_catalog.h
     │   │   ├── sfo_parser.cpp            # PARAM.SFO metadata parsing
     │   │   ├── sfo_parser.h
     │   │   ├── vfs.cpp                   # Guest-to-host virtual filesystem
