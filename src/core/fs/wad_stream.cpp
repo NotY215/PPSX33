@@ -95,7 +95,16 @@ int wad_stream_extract_first_dds(const uint8_t* wad, size_t wad_size,
                 break;
             }
         }
-        if (dds_off == (size_t)-1 || dds_off + 128 > psz) continue;
+        if (dds_off == (size_t)-1 || dds_off + 128 > psz) {
+            static int s_nodds = 0;
+            if (s_nodds < 8) {
+                ps3rt_log("[wad] type-13 "%s" payload=%u but no DDS magic in window
+",
+                          recs[i].name, (unsigned)recs[i].payload_size);
+                ++s_nodds;
+            }
+            continue;
+        }
         const uint8_t* dds = payload + dds_off;
         int height = (int)u32le(dds + 12);
         int width = (int)u32le(dds + 16);

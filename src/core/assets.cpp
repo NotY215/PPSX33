@@ -14,6 +14,7 @@
 #include <mutex>
 #include <algorithm>
 #include <cstdint>
+#include <cstdlib>
 #ifndef _WIN32
 #include <unistd.h>
 #endif
@@ -1198,77 +1199,152 @@ PS3RT_API int ps3rt_fs_dispatch(PPUContext* c, uint32_t nid) {
 }
 
 
+
 extern "C" void rsx_texture_seed_set(const void* data, size_t size, const char* source_name);
+extern "C" void rsx_texture_seed_set_rgba(const void* rgba, int width, int height, const char* source_name);
+extern "C" int wad_stream_extract_first_dds(const uint8_t* wad, size_t wad_size,
+    const uint8_t* ts, size_t ts_size, uint8_t** dds_out, size_t* dds_size,
+    int* out_w, int* out_h, char* fourcc4);
+extern "C" int wad_stream_dds_to_rgba(const uint8_t* dds, size_t dds_size,
+    uint8_t** rgba_out, int* out_w, int* out_h);
+extern "C" int wad_stream_parse_records(const uint8_t* data, size_t size, void* out, int max_out);
+
+/* Read up to max_bytes from a virtual PSARC entry via HostFd (block cache). */
+static size_t psarc_stream_entry_bytes(int ai, int ei, std::vector<uint8_t>& out, size_t max_bytes) {
+    out.clear();
+    if (ai < 0 || ai >= (int)g_psarcs.size()) return 0;
+    auto& arc = g_psarcs[ai];
+    if (ei < 0 || ei >= (int)arc.entries.size()) return 0;
+    auto& ent = arc.entries[ei];
+    FILE* af = std::fopen(arc.path.c_str(), "rb");
+    if (!af) return 0;
+    int fd = fd_alloc(af, arc.path.c_str());
+    if (fd < 0) { std::fclose(af); return 0; }
+    g_fds[fd].is_psarc = true;
+    g_fds[fd].arc_index = ai;
+    g_fds[fd].entry_index = ei;
+    g_fds[fd].arc_off = ent.file_offset;
+    g_fds[fd].arc_len = ent.uncompressed ? ent.uncompressed : 0;
+    g_fds[fd].pos = 0;
+    HostFd* h = fd_get(fd);
+    size_t want = g_fds[fd].arc_len ? (size_t)g_fds[fd].arc_len : max_bytes;
+    if (want > max_bytes) want = max_bytes;
+    out.resize(want);
+    size_t n = 0;
+    while (h && n < want) {
+        size_t got = psarc_read(h, out.data() + n, want - n);
+        if (!got) break;
+        n += got;
+    }
+    out.resize(n);
+    if (h && h->f) std::fclose(h->f);
+    if (h) { h->f = nullptr; h->used = false; h->cache.clear(); }
+    return n;
+}
+
+static int psarc_find_entry_indices(const char* guest, int* out_ai, int* out_ei) {
+    *out_ai = -1; *out_ei = -1;
+    const char* leaf = guest;
+    for (const char* q = guest; *q; ++q)
+        if (*q == '/' || *q == '\\') leaf = q + 1;
+    for (int a = 0; a < (int)g_psarcs.size(); ++a) {
+        auto& arc = g_psarcs[a];
+        for (int e = 0; e < (int)arc.entries.size(); ++e) {
+            if (arc.entries[e].name.empty() || arc.entries[e].name == "(names)") continue;
+            if (!psarc_entry_match(arc.entries[e].name, guest, leaf)) continue;
+            *out_ai = a; *out_ei = e;
+            return 1;
+        }
+    }
+    return 0;
+}
 
 static void psarc_force_boot_stream_once(void) {
     static int done = 0;
     if (done) return;
     done = 1;
-    static const char* paths[] = {
-        "BAS100.WAD",
-        "/WAD/PS3_BE/BAS100.WAD",
-        "BAS100.TS",
-        nullptr
+
+    /* Prefer a known GOW base WAD; load companion .TS for streamed mips. */
+    static const char* wad_paths[] = {
+        "BAS100.WAD", "/WAD/PS3_BE/BAS100.WAD", "PS3_BE/BAS100.WAD", nullptr
     };
-    for (int pi = 0; paths[pi]; ++pi) {
-        const char* guest = paths[pi];
-        const char* leaf = guest;
-        for (const char* q = guest; *q; ++q)
-            if (*q == '/' || *q == '\\') leaf = q + 1;
-        int ai = -1, ei = -1;
-        for (int a = 0; a < (int)g_psarcs.size() && ai < 0; ++a) {
-            auto& arc = g_psarcs[a];
-            for (int e = 0; e < (int)arc.entries.size(); ++e) {
-                if (arc.entries[e].name.empty() || arc.entries[e].name == "(names)") continue;
-                if (!psarc_entry_match(arc.entries[e].name, guest, leaf)) continue;
-                ai = a;
-                ei = e;
-                break;
-            }
+    static const char* ts_paths[] = {
+        "BAS100.TS", "/WAD/PS3_BE/BAS100.TS", "PS3_BE/BAS100.TS", nullptr
+    };
+
+    int wad_ai = -1, wad_ei = -1;
+    const char* wad_guest = nullptr;
+    for (int i = 0; wad_paths[i]; ++i) {
+        if (psarc_find_entry_indices(wad_paths[i], &wad_ai, &wad_ei)) {
+            wad_guest = wad_paths[i];
+            break;
         }
-        if (ai < 0) continue;
-        auto& arc = g_psarcs[ai];
-        auto& ent = arc.entries[ei];
-        FILE* af = std::fopen(arc.path.c_str(), "rb");
-        if (!af) continue;
-        int fd = fd_alloc(af, arc.path.c_str());
-        if (fd < 0) {
-            std::fclose(af);
-            continue;
-        }
-        g_fds[fd].is_psarc = true;
-        g_fds[fd].arc_index = ai;
-        g_fds[fd].entry_index = ei;
-        g_fds[fd].arc_off = ent.file_offset;
-        g_fds[fd].arc_len = ent.uncompressed ? ent.uncompressed : 0;
-        g_fds[fd].pos = 0;
-        ps3rt_log("[psarc] N virtual open \"%s\" (usize=%llu) from %s [boot-force]\n",
-                  ent.name.c_str(), (unsigned long long)g_fds[fd].arc_len, arc.path.c_str());
-        HostFd* h = fd_get(fd);
-        uint8_t buf[4096];
-        size_t n = (h && h->is_psarc) ? psarc_read(h, buf, sizeof(buf)) : 0;
-        if (n > 0) {
-            ps3rt_log("[psarc] N virtual read ok path=\"%s\" n=%zu head=%02x%02x%02x%02x [boot-force]\n",
-                      ent.name.c_str(), n, buf[0], buf[1], buf[2], buf[3]);
-            rsx_texture_seed_set(buf, n, ent.name.c_str());
-            for (size_t i = 0; i + 4 <= n; ++i) {
-                if (buf[i] == 'D' && buf[i + 1] == 'D' && buf[i + 2] == 'S' && buf[i + 3] == ' ') {
-                    ps3rt_log("[psarc] texture seed: DDS at +%zu in %s\n", i, ent.name.c_str());
-                    break;
-                }
-            }
-        } else {
-            ps3rt_log("[psarc] N virtual read FAIL path=\"%s\" [boot-force]\n", ent.name.c_str());
-        }
-        if (h && h->f) std::fclose(h->f);
-        if (h) {
-            h->f = nullptr;
-            h->used = false;
-            h->cache.clear();
-        }
+    }
+    if (wad_ai < 0) {
+        ps3rt_log("[psarc] boot-force: BAS100.WAD not in TOC\n");
         return;
     }
-    ps3rt_log("[psarc] boot-force virtual open: no path resolved\n");
+
+    auto& wad_ent = g_psarcs[wad_ai].entries[wad_ei];
+    ps3rt_log("[psarc] N virtual open \"%s\" (usize=%llu) from %s [boot-force]\n",
+              wad_ent.name.c_str(),
+              (unsigned long long)(wad_ent.uncompressed ? wad_ent.uncompressed : 0),
+              g_psarcs[wad_ai].path.c_str());
+
+    /* 4 MiB window — enough for early type-13 records; full WAD can be ~36MB. */
+    const size_t kWadCap = 4u * 1024u * 1024u;
+    const size_t kTsCap  = 8u * 1024u * 1024u;
+    std::vector<uint8_t> wad_buf, ts_buf;
+    size_t nwad = psarc_stream_entry_bytes(wad_ai, wad_ei, wad_buf, kWadCap);
+    if (!nwad) {
+        ps3rt_log("[psarc] N virtual read FAIL path=\"%s\" [boot-force]\n", wad_ent.name.c_str());
+        return;
+    }
+    ps3rt_log("[psarc] N virtual read ok path=\"%s\" n=%zu head=%02x%02x%02x%02x [boot-force]\n",
+              wad_ent.name.c_str(), nwad,
+              wad_buf[0], wad_buf[1], wad_buf[2], wad_buf[3]);
+    rsx_texture_seed_set(wad_buf.data(), nwad, wad_ent.name.c_str());
+
+    int ts_ai = -1, ts_ei = -1;
+    for (int i = 0; ts_paths[i]; ++i) {
+        if (psarc_find_entry_indices(ts_paths[i], &ts_ai, &ts_ei)) break;
+    }
+    size_t nts = 0;
+    if (ts_ai >= 0) {
+        nts = psarc_stream_entry_bytes(ts_ai, ts_ei, ts_buf, kTsCap);
+        if (nts) {
+            ps3rt_log("[psarc] N virtual read ok path=\"%s\" n=%zu [boot-force-ts]\n",
+                      g_psarcs[ts_ai].entries[ts_ei].name.c_str(), nts);
+        } else {
+            ps3rt_log("[psarc] TS companion open but read 0 [boot-force-ts]\n");
+        }
+    } else {
+        ps3rt_log("[psarc] TS companion BAS100.TS not in TOC (inline DDS only)\n");
+    }
+
+    uint8_t* dds = nullptr;
+    size_t dds_sz = 0;
+    int tw = 0, th = 0;
+    char fcc[5] = {};
+    if (wad_stream_extract_first_dds(
+            wad_buf.data(), nwad,
+            nts ? ts_buf.data() : nullptr, nts,
+            &dds, &dds_sz, &tw, &th, fcc)) {
+        uint8_t* rgba = nullptr;
+        int rw = 0, rh = 0;
+        if (wad_stream_dds_to_rgba(dds, dds_sz, &rgba, &rw, &rh) && rgba) {
+            rsx_texture_seed_set_rgba(rgba, rw, rh, wad_ent.name.c_str());
+            ps3rt_log("[wad] host texture seed RGBA %dx%d from \"%s\" (%s) dds=%zu\n",
+                      rw, rh, wad_ent.name.c_str(), fcc, dds_sz);
+            std::free(rgba);
+        } else {
+            ps3rt_log("[wad] dds_to_rgba failed for \"%s\" (%s)\n", wad_ent.name.c_str(), fcc);
+        }
+        std::free(dds);
+    } else {
+        ps3rt_log("[wad] no complete type-13 DDS in first %zu bytes of \"%s\" (try larger window or TS)\n",
+                  nwad, wad_ent.name.c_str());
+    }
 }
 
 PS3RT_API void ps3rt_assets_boot_scan(void) {
