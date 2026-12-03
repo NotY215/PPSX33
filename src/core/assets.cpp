@@ -1260,6 +1260,97 @@ static int psarc_find_entry_indices(const char* guest, int* out_ai, int* out_ei)
     return 0;
 }
 
+
+extern "C" int xvag_parse(const uint8_t* data, size_t size, void* out_info);
+/* Minimal layout match audio_xvag.h */
+struct xvag_info_boot {
+    uint32_t sample_rate;
+    uint32_t channels;
+    uint32_t data_offset;
+    uint32_t data_size;
+    uint32_t block_size;
+    int valid;
+};
+
+/* Warm all PSARC TOCs already loaded; stream first audio-like entries across archives. */
+static void psarc_boot_stream_all_linked(void) {
+    static int done = 0;
+    if (done) return;
+    done = 1;
+    int arcs = (int)g_psarcs.size();
+    size_t total_ents = 0;
+    for (auto& a : g_psarcs) total_ents += a.entries.size();
+    ps3rt_log("[psarc] multi-stream warm archives=%d entries=%zu [boot-all]\n", arcs, total_ents);
+
+    static const char* audio_ext[] = {
+        ".xvag", ".XVAG", ".vag", ".VAG", ".wav", ".WAV", ".mp3", ".MP3", ".at3", ".AT3", ".msf", ".MSF", nullptr
+    };
+    auto is_audio_name = [&](const std::string& name) -> int {
+        for (int i = 0; audio_ext[i]; ++i) {
+            size_t el = std::strlen(audio_ext[i]);
+            if (name.size() >= el) {
+                const char* tail = name.c_str() + name.size() - el;
+                int ok = 1;
+                for (size_t k = 0; k < el; ++k) {
+                    char a = tail[k], b = audio_ext[i][k];
+                    if (a >= 'A' && a <= 'Z') a = (char)(a - 'A' + 'a');
+                    if (b >= 'A' && b <= 'Z') b = (char)(b - 'A' + 'a');
+                    if (a != b) { ok = 0; break; }
+                }
+                if (ok) return 1;
+            }
+        }
+        /* GOW often embeds audio without extension; name hints */
+        for (size_t i = 0; i + 3 < name.size(); ++i) {
+            char c0 = name[i]; if (c0 >= 'A' && c0 <= 'Z') c0 = (char)(c0 - 'A' + 'a');
+            if ((c0 == 's' || c0 == 'a') && name.find("mus") != std::string::npos) return 1;
+        }
+        if (name.find("MUS") != std::string::npos || name.find("mus") != std::string::npos) return 1;
+        if (name.find("AMB") != std::string::npos || name.find("amb") != std::string::npos) return 1;
+        if (name.find("SFX") != std::string::npos || name.find("sfx") != std::string::npos) return 1;
+        return 0;
+    };
+
+    int streamed = 0, parsed = 0;
+    const size_t kAudioCap = 256u * 1024u; /* probe first 256KB per clip */
+    for (int ai = 0; ai < (int)g_psarcs.size() && streamed < 12; ++ai) {
+        auto& arc = g_psarcs[ai];
+        for (int ei = 0; ei < (int)arc.entries.size() && streamed < 12; ++ei) {
+            auto& ent = arc.entries[ei];
+            if (ent.name.empty() || ent.name == "(names)") continue;
+            if (!is_audio_name(ent.name)) continue;
+            std::vector<uint8_t> buf;
+            size_t n = psarc_stream_entry_bytes(ai, ei, buf, kAudioCap);
+            if (!n) continue;
+            ++streamed;
+            ps3rt_log("[audio] stream name=%s n=%zu from %s [boot-all]\n",
+                      ent.name.c_str(), n, arc.path.c_str());
+            xvag_info_boot info{};
+            if (xvag_parse(buf.data(), n, &info) && info.valid) {
+                ++parsed;
+                ps3rt_log("[audio] XVAG ok name=%s rate=%u ch=%u data_off=%u size=%u [boot-all]\n",
+                          ent.name.c_str(), info.sample_rate, info.channels,
+                          info.data_offset, info.data_size);
+            } else {
+                /* magic search inside window */
+                for (size_t o = 0; o + 4 < n; ++o) {
+                    if ((buf[o]=='X'&&buf[o+1]=='V'&&buf[o+2]=='A'&&buf[o+3]=='G') ||
+                        (buf[o]=='V'&&buf[o+1]=='A'&&buf[o+2]=='G'&&buf[o+3]=='p')) {
+                        if (xvag_parse(buf.data() + o, n - o, &info) && info.valid) {
+                            ++parsed;
+                            ps3rt_log("[audio] XVAG@+%zu name=%s rate=%u ch=%u [boot-all]\n",
+                                      o, ent.name.c_str(), info.sample_rate, info.channels);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    ps3rt_log("[audio] boot-all audio_streamed=%d xvag_parsed=%d archives=%d\n",
+              streamed, parsed, arcs);
+}
+
 static void psarc_force_boot_stream_once(void) {
     static int done = 0;
     if (done) return;
@@ -1354,6 +1445,7 @@ PS3RT_API void ps3rt_assets_boot_scan(void) {
     zlib_load();
     psarc_scan_game_root();
     psarc_force_boot_stream_once();
+    psarc_boot_stream_all_linked();
 }
 
 

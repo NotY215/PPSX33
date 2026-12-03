@@ -216,6 +216,95 @@ static void dxt1_decode_block(const uint8_t* blk, uint8_t* out4x4_rgba) {
     }
 }
 
+
+/* DXT3: explicit 4-bit alpha + DXT1-style color */
+static void dxt3_decode_block(const uint8_t* blk, uint8_t* out4x4_rgba) {
+    uint8_t alpha[16];
+    for (int i = 0; i < 8; ++i) {
+        uint8_t b = blk[i];
+        alpha[i * 2] = (uint8_t)((b & 0x0F) * 17);
+        alpha[i * 2 + 1] = (uint8_t)(((b >> 4) & 0x0F) * 17);
+    }
+    uint16_t c0 = (uint16_t)(blk[8] | (blk[9] << 8));
+    uint16_t c1 = (uint16_t)(blk[10] | (blk[11] << 8));
+    uint8_t r[4], g[4], b[4];
+    auto expand = [](uint16_t c, uint8_t* R, uint8_t* G, uint8_t* B) {
+        *R = (uint8_t)(((c >> 11) & 31) * 255 / 31);
+        *G = (uint8_t)(((c >> 5) & 63) * 255 / 63);
+        *B = (uint8_t)((c & 31) * 255 / 31);
+    };
+    expand(c0, &r[0], &g[0], &b[0]);
+    expand(c1, &r[1], &g[1], &b[1]);
+    r[2] = (uint8_t)((2 * r[0] + r[1]) / 3);
+    g[2] = (uint8_t)((2 * g[0] + g[1]) / 3);
+    b[2] = (uint8_t)((2 * b[0] + b[1]) / 3);
+    r[3] = (uint8_t)((r[0] + 2 * r[1]) / 3);
+    g[3] = (uint8_t)((g[0] + 2 * g[1]) / 3);
+    b[3] = (uint8_t)((b[0] + 2 * b[1]) / 3);
+    uint32_t bits = (uint32_t)blk[12] | ((uint32_t)blk[13] << 8) |
+                    ((uint32_t)blk[14] << 16) | ((uint32_t)blk[15] << 24);
+    for (int i = 0; i < 16; ++i) {
+        int idx = (bits >> (i * 2)) & 3;
+        out4x4_rgba[i * 4 + 0] = r[idx];
+        out4x4_rgba[i * 4 + 1] = g[idx];
+        out4x4_rgba[i * 4 + 2] = b[idx];
+        out4x4_rgba[i * 4 + 3] = alpha[i];
+    }
+}
+
+/* DXT5: interpolated 8-alpha + DXT1-style color */
+static void dxt5_decode_block(const uint8_t* blk, uint8_t* out4x4_rgba) {
+    uint8_t a0 = blk[0], a1 = blk[1];
+    uint8_t a[8];
+    a[0] = a0; a[1] = a1;
+    if (a0 > a1) {
+        a[2] = (uint8_t)((6 * a0 + 1 * a1) / 7);
+        a[3] = (uint8_t)((5 * a0 + 2 * a1) / 7);
+        a[4] = (uint8_t)((4 * a0 + 3 * a1) / 7);
+        a[5] = (uint8_t)((3 * a0 + 4 * a1) / 7);
+        a[6] = (uint8_t)((2 * a0 + 5 * a1) / 7);
+        a[7] = (uint8_t)((1 * a0 + 6 * a1) / 7);
+    } else {
+        a[2] = (uint8_t)((4 * a0 + 1 * a1) / 5);
+        a[3] = (uint8_t)((3 * a0 + 2 * a1) / 5);
+        a[4] = (uint8_t)((2 * a0 + 3 * a1) / 5);
+        a[5] = (uint8_t)((1 * a0 + 4 * a1) / 5);
+        a[6] = 0;
+        a[7] = 255;
+    }
+    uint64_t abits = 0;
+    for (int i = 0; i < 6; ++i) abits |= (uint64_t)blk[2 + i] << (8 * i);
+    uint8_t alpha[16];
+    for (int i = 0; i < 16; ++i)
+        alpha[i] = a[(abits >> (i * 3)) & 7];
+
+    uint16_t c0 = (uint16_t)(blk[8] | (blk[9] << 8));
+    uint16_t c1 = (uint16_t)(blk[10] | (blk[11] << 8));
+    uint8_t r[4], g[4], b[4];
+    auto expand = [](uint16_t c, uint8_t* R, uint8_t* G, uint8_t* B) {
+        *R = (uint8_t)(((c >> 11) & 31) * 255 / 31);
+        *G = (uint8_t)(((c >> 5) & 63) * 255 / 63);
+        *B = (uint8_t)((c & 31) * 255 / 31);
+    };
+    expand(c0, &r[0], &g[0], &b[0]);
+    expand(c1, &r[1], &g[1], &b[1]);
+    r[2] = (uint8_t)((2 * r[0] + r[1]) / 3);
+    g[2] = (uint8_t)((2 * g[0] + g[1]) / 3);
+    b[2] = (uint8_t)((2 * b[0] + b[1]) / 3);
+    r[3] = (uint8_t)((r[0] + 2 * r[1]) / 3);
+    g[3] = (uint8_t)((g[0] + 2 * g[1]) / 3);
+    b[3] = (uint8_t)((b[0] + 2 * b[1]) / 3);
+    uint32_t bits = (uint32_t)blk[12] | ((uint32_t)blk[13] << 8) |
+                    ((uint32_t)blk[14] << 16) | ((uint32_t)blk[15] << 24);
+    for (int i = 0; i < 16; ++i) {
+        int idx = (bits >> (i * 2)) & 3;
+        out4x4_rgba[i * 4 + 0] = r[idx];
+        out4x4_rgba[i * 4 + 1] = g[idx];
+        out4x4_rgba[i * 4 + 2] = b[idx];
+        out4x4_rgba[i * 4 + 3] = alpha[i];
+    }
+}
+
 int wad_stream_dds_to_rgba(const uint8_t* dds, size_t dds_size,
                            uint8_t** rgba_out, int* out_w, int* out_h) {
     if (!dds || dds_size < 128 || !rgba_out) return 0;
@@ -251,6 +340,31 @@ int wad_stream_dds_to_rgba(const uint8_t* dds, size_t dds_size,
                 }
             }
         }
+    } else if (std::strncmp(fcc, "DXT3", 4) == 0 || std::strncmp(fcc, "DXT2", 4) == 0 ||
+               std::strncmp(fcc, "DXT5", 4) == 0 || std::strncmp(fcc, "DXT4", 4) == 0) {
+        int bw = (width + 3) / 4, bh = (height + 3) / 4;
+        size_t blocks = (size_t)bw * (size_t)bh;
+        if (avail < blocks * 16) { std::free(rgba); return 0; }
+        int is_dxt5 = (std::strncmp(fcc, "DXT5", 4) == 0 || std::strncmp(fcc, "DXT4", 4) == 0);
+        for (int by = 0; by < bh; ++by) {
+            for (int bx = 0; bx < bw; ++bx) {
+                uint8_t block[64];
+                const uint8_t* srcb = src + ((size_t)by * bw + bx) * 16;
+                if (is_dxt5) dxt5_decode_block(srcb, block);
+                else dxt3_decode_block(srcb, block);
+                for (int py = 0; py < 4; ++py) {
+                    int y = by * 4 + py;
+                    if (y >= height) continue;
+                    for (int px = 0; px < 4; ++px) {
+                        int x = bx * 4 + px;
+                        if (x >= width) continue;
+                        std::memcpy(rgba + ((size_t)y * width + x) * 4,
+                                    block + (py * 4 + px) * 4, 4);
+                    }
+                }
+            }
+        }
+        ps3rt_log("[wad] dds_to_rgba: decoded %s %dx%d real albedo\n", fcc, width, height);
     } else if (fcc[0] == 0 && fcc[1] == 0 && fcc[2] == 0 && fcc[3] == 0) {
         size_t row = (size_t)width * 4u;
         if (avail < row * (size_t)height) { std::free(rgba); return 0; }
