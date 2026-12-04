@@ -246,12 +246,20 @@ static void fill_tri(rsx_sw_state* s, uint8_t* mem, size_t msz,
 
 void rsx_sw_draw_arrays(rsx_sw_state* s, uint8_t* mem, size_t msz, uint32_t arg, int draw_id) {
     if (!s || !mem || !s->color_offset) return;
-    if (!s->va_offset[0]) return;
+    if (!s->va_offset[0]) {
+        static int s_nova;
+        if (s_nova < 4) {
+            ps3rt_log("[rsx] sw-rast skip: no VA0 (guest vertex array not set)\n");
+            ++s_nova;
+        }
+        return;
+    }
 
     uint32_t count = ((arg >> 24) & 0xffu) + 1u;
     uint32_t first = arg & 0x00ffffffu;
+    /* Some cmds put larger counts only in low state; allow bigger host rasters. */
     if (count < 3) count = 3;
-    if (count > 256) count = 256;
+    if (count > 4096u) count = 4096u;
 
     int mode = s->begin_mode;
     /* 4 = triangles, 5 = triangle strip, 6 = triangle fan (GCM-ish) */

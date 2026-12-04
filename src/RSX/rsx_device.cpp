@@ -873,6 +873,11 @@ static void rsx_fifo_decode_word(uint8_t* mem, uint32_t method, uint32_t arg) {
         ++g_rsx.methods_this_frame;
         // Issue host draw when guest issues draw-class methods
         if (method == 0x1814 || method == 0x1824) {
+            /* NV4097 DRAW_ARRAYS: arg = ((count-1)<<24) | first */
+            int dc = (int)(((arg >> 24) & 0xffu) + 1u);
+            if (dc < 1) dc = 1;
+            if (dc > 65535) dc = 65535;
+            g_draw_count = dc;
             rsx_host_sw_draw(mem, arg);
             int before = g_rsx.draws_guest_frame;
             rsx_draw_host(mem);

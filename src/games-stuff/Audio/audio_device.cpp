@@ -9,6 +9,7 @@
 // Phase XVI audio + XVIII PS3-native save (linked with ps3rt)
 #define PS3RT_BUILD_DLL 1
 #include <cmath>
+#include <vector>
 #include "ppu_runtime.h"
 #include <cstdio>
 #include <cstring>
@@ -19,6 +20,7 @@
 #include <shlobj.h>
 #include <mmsystem.h>
 #include <xaudio2.h>
+#include "audio_xvag.h"
 #pragma comment(lib, "winmm.lib")
 #pragma comment(lib, "shell32.lib")
 #pragma comment(lib, "ole32.lib")
@@ -231,6 +233,48 @@ static void audio_queue_s16(const int16_t* samples, size_t nframes) {
 #else
     (void)samples; (void)nframes;
 #endif
+}
+
+
+extern "C" int xvag_play_host(const uint8_t* data, size_t size, size_t max_frames) {
+    if (!data || size < 64) return 0;
+    xvag_info info{};
+    if (!xvag_parse(data, size, &info) || !info.valid) return 0;
+    if (max_frames == 0) max_frames = 48000; /* ~1s at 48k */
+    if (max_frames > 48000 * 4) max_frames = 48000 * 4;
+    std::vector<int16_t> pcm((size_t)max_frames * 2u);
+    size_t frames = xvag_decode_s16(data, size, &info, pcm.data(), max_frames);
+    if (!frames) {
+        ps3rt_log("[audio] xvag_play_host decode 0 frames rate=%u\n", info.sample_rate);
+        return 0;
+    }
+    /* Host mixer is 48k stereo. If source rate differs, simple nearest resample. */
+    uint32_t src_rate = info.sample_rate ? info.sample_rate : 48000;
+    if (src_rate == 48000) {
+        audio_host_open();
+        audio_queue_s16(pcm.data(), frames);
+    } else {
+        size_t out_frames = (size_t)((uint64_t)frames * 48000ull / (uint64_t)src_rate);
+        if (out_frames < 1) out_frames = 1;
+        if (out_frames > 48000 * 4) out_frames = 48000 * 4;
+        std::vector<int16_t> out(out_frames * 2);
+        for (size_t i = 0; i < out_frames; ++i) {
+            size_t src = i * src_rate / 48000;
+            if (src >= frames) src = frames - 1;
+            out[i * 2] = pcm[src * 2];
+            out[i * 2 + 1] = pcm[src * 2 + 1];
+        }
+        audio_host_open();
+        audio_queue_s16(out.data(), out_frames);
+        frames = out_frames;
+    }
+    static int s_play;
+    if (s_play < 8) {
+        ps3rt_log("[audio] xvag_play_host frames=%zu rate=%u->48k ch=%u queued\n",
+                  frames, src_rate, info.channels);
+        ++s_play;
+    }
+    return (int)frames;
 }
 
 PS3RT_API void ps3rt_audio_tick(void) {

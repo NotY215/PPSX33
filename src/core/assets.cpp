@@ -1273,6 +1273,7 @@ static int psarc_find_entry_indices(const char* guest, int* out_ai, int* out_ei)
 
 
 extern "C" int xvag_parse(const uint8_t* data, size_t size, void* out_info);
+extern "C" int xvag_play_host(const uint8_t* data, size_t size, size_t max_frames);
 /* Minimal layout match audio_xvag.h */
 struct xvag_info_boot {
     uint32_t sample_rate;
@@ -1342,6 +1343,8 @@ static void psarc_boot_stream_all_linked(void) {
                 ps3rt_log("[audio] XVAG ok name=%s rate=%u ch=%u data_off=%u size=%u [boot-all]\n",
                           ent.name.c_str(), info.sample_rate, info.channels,
                           info.data_offset, info.data_size);
+                if (parsed <= 3)
+                    xvag_play_host(buf.data(), n, 48000);
             } else {
                 /* magic search inside window */
                 for (size_t o = 0; o + 4 < n; ++o) {

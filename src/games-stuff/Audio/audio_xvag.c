@@ -19,12 +19,40 @@ int xvag_parse(const uint8_t* data, size_t size, xvag_info* out) {
 
     /* Common XVAG layout variants: rate/channels near start; data follows header. */
     if (memcmp(data, "XVAG", 4) == 0) {
-        out->sample_rate = le32(data + 0x10);
-        if (out->sample_rate < 8000 || out->sample_rate > 96000)
-            out->sample_rate = be32(data + 0x10);
+        /* Scan common rate slots (LE/BE). GOW streams often leave 0x10 empty. */
+        static const int kOff[] = { 0x10, 0x0C, 0x08, 0x14, 0x18, 0x1C, 0x20, 0x24 };
+        uint32_t rate = 0;
+        for (int i = 0; i < (int)(sizeof(kOff)/sizeof(kOff[0])); ++i) {
+            int off = kOff[i];
+            if ((size_t)off + 4 > size) continue;
+            uint32_t le = le32(data + off);
+            uint32_t be = be32(data + off);
+            if (le >= 8000 && le <= 96000) { rate = le; break; }
+            if (be >= 8000 && be <= 96000) { rate = be; break; }
+        }
+        /* Also accept known fixed rates packed as 16-bit */
+        if (!rate) {
+            for (int i = 0; i < (int)(sizeof(kOff)/sizeof(kOff[0])); ++i) {
+                int off = kOff[i];
+                if ((size_t)off + 2 > size) continue;
+                uint16_t v = (uint16_t)(data[off] | (data[off+1] << 8));
+                uint16_t vb = (uint16_t)((data[off] << 8) | data[off+1]);
+                if (v == 48000 || v == 44100 || v == 32000 || v == 22050 || v == 11025) { rate = v; break; }
+                if (vb == 48000 || vb == 44100 || vb == 32000 || vb == 22050 || vb == 11025) { rate = vb; break; }
+            }
+        }
+        if (!rate) rate = 48000; /* XAudio host path is 48k; resample-less default */
+        out->sample_rate = rate;
+
         out->channels = data[0x14] ? data[0x14] : (data[0x15] ? data[0x15] : 2);
-        if (out->channels < 1 || out->channels > 8) out->channels = 2;
+        if (out->channels < 1 || out->channels > 8) {
+            /* try byte at 0x08/0x0C */
+            uint8_t c8 = data[0x08] ? data[0x08] : data[0x0C];
+            out->channels = (c8 >= 1 && c8 <= 8) ? c8 : 2;
+        }
         out->data_offset = le32(data + 0x1C);
+        if (out->data_offset < 0x20 || out->data_offset >= size)
+            out->data_offset = be32(data + 0x1C);
         if (out->data_offset < 0x20 || out->data_offset >= size)
             out->data_offset = 0x40;
         out->data_size = (uint32_t)(size - out->data_offset);
@@ -34,6 +62,8 @@ int xvag_parse(const uint8_t* data, size_t size, xvag_info* out) {
         /* VAGp */
         out->data_size = be32(data + 0x0C);
         out->sample_rate = be32(data + 0x10);
+        if (out->sample_rate < 8000 || out->sample_rate > 96000)
+            out->sample_rate = 22050;
         out->channels = 1;
         out->data_offset = 0x30;
         out->block_size = 16;

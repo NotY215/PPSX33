@@ -24,6 +24,9 @@ int xvag_parse(const uint8_t* data, size_t size, xvag_info* out);
 size_t xvag_decode_s16(const uint8_t* data, size_t size, const xvag_info* info,
                        int16_t* pcm, size_t max_frames);
 
+/* Host play: decode up to max_frames and push to XAudio/waveOut (implemented in audio_device). */
+int xvag_play_host(const uint8_t* data, size_t size, size_t max_frames);
+
 #ifdef __cplusplus
 }
 #endif
