@@ -1206,6 +1206,17 @@ extern "C" int wad_stream_extract_first_dds(const uint8_t* wad, size_t wad_size,
     const uint8_t* ts, size_t ts_size, uint8_t** dds_out, size_t* dds_size,
     int* out_w, int* out_h, char* fourcc4);
 extern "C" int mesh_stream_scan_wad(const uint8_t* wad, size_t wad_size);
+extern "C" void mesh_stream_bind_host_preview(void);
+extern "C" int wad_stream_count_textures(const uint8_t* wad, size_t wad_size);
+extern "C" int wad_stream_extract_dds_at(const uint8_t* wad, size_t wad_size,
+    const uint8_t* ts, size_t ts_size, int index,
+    uint8_t** dds_out, size_t* dds_size, int* out_w, int* out_h, char* fourcc4,
+    char* name_out, int name_cap);
+extern "C" int wad_stream_extract_first_dds(const uint8_t* wad, size_t wad_size,
+    const uint8_t* ts, size_t ts_size, uint8_t** dds_out, size_t* dds_size,
+    int* out_w, int* out_h, char* fourcc4);
+extern "C" int wad_stream_dds_to_rgba(const uint8_t* dds, size_t dds_size, uint8_t** rgba_out, int* out_w, int* out_h);
+
 extern "C" int wad_stream_dds_to_rgba(const uint8_t* dds, size_t dds_size,
     uint8_t** rgba_out, int* out_w, int* out_h);
 extern "C" int wad_stream_parse_records(const uint8_t* data, size_t size, void* out, int max_out);
@@ -1372,7 +1383,7 @@ static void psarc_boot_asset_kind_inventory(void) {
         }
     }
     ps3rt_log("[asset] TOC inventory entries=%zu archives=%zu\n", total, g_psarcs.size());
-    for (int k = 1; k <= 12; ++k) {
+    for (int k = 1; k <= 16; ++k) {
         if (counts[k])
             ps3rt_log("[asset]   kind=%s count=%d\n", asset_stream_kind_name(k), counts[k]);
     }
@@ -1411,8 +1422,8 @@ static void psarc_force_boot_stream_once(void) {
               g_psarcs[wad_ai].path.c_str());
 
     /* 4 MiB window — enough for early type-13 records; full WAD can be ~36MB. */
-    const size_t kWadCap = 4u * 1024u * 1024u;
-    const size_t kTsCap  = 8u * 1024u * 1024u;
+    const size_t kWadCap = 12u * 1024u * 1024u; /* larger window: more type-13 */
+    const size_t kTsCap  = 16u * 1024u * 1024u;
     std::vector<uint8_t> wad_buf, ts_buf;
     size_t nwad = psarc_stream_entry_bytes(wad_ai, wad_ei, wad_buf, kWadCap);
     if (!nwad) {
@@ -1424,6 +1435,7 @@ static void psarc_force_boot_stream_once(void) {
               wad_buf[0], wad_buf[1], wad_buf[2], wad_buf[3]);
     rsx_texture_seed_set(wad_buf.data(), nwad, wad_ent.name.c_str());
     mesh_stream_scan_wad(wad_buf.data(), nwad);
+    mesh_stream_bind_host_preview();
 
     int ts_ai = -1, ts_ei = -1;
     for (int i = 0; ts_paths[i]; ++i) {
@@ -1442,28 +1454,66 @@ static void psarc_force_boot_stream_once(void) {
         ps3rt_log("[psarc] TS companion BAS100.TS not in TOC (inline DDS only)\n");
     }
 
-    uint8_t* dds = nullptr;
-    size_t dds_sz = 0;
-    int tw = 0, th = 0;
-    char fcc[5] = {};
-    if (wad_stream_extract_first_dds(
+    int tex_count = wad_stream_count_textures(wad_buf.data(), nwad);
+    ps3rt_log("[wad] type-13 count in window=%d (cap=%zu)\n", tex_count, nwad);
+
+    int seeded = 0;
+    int best_px = 0;
+    uint8_t* best_rgba = nullptr;
+    int best_w = 0, best_h = 0;
+    char best_name[128] = {};
+    char best_fcc[5] = {};
+
+    for (int ti = 0; ti < 8; ++ti) {
+        uint8_t* dds = nullptr;
+        size_t dds_sz = 0;
+        int tw = 0, th = 0;
+        char fcc[5] = {};
+        char tname[128] = {};
+        int ok = wad_stream_extract_dds_at(
             wad_buf.data(), nwad,
             nts ? ts_buf.data() : nullptr, nts,
-            &dds, &dds_sz, &tw, &th, fcc)) {
+            ti, &dds, &dds_sz, &tw, &th, fcc, tname, (int)sizeof(tname));
+        if (!ok && ti == 0) {
+            ok = wad_stream_extract_first_dds(
+                wad_buf.data(), nwad,
+                nts ? ts_buf.data() : nullptr, nts,
+                &dds, &dds_sz, &tw, &th, fcc);
+        }
+        if (!ok) {
+            if (ti == 0)
+                ps3rt_log("[wad] no complete type-13 DDS in first %zu bytes of \"%s\"\n",
+                          nwad, wad_ent.name.c_str());
+            break;
+        }
         uint8_t* rgba = nullptr;
         int rw = 0, rh = 0;
         if (wad_stream_dds_to_rgba(dds, dds_sz, &rgba, &rw, &rh) && rgba) {
-            rsx_texture_seed_set_rgba(rgba, rw, rh, wad_ent.name.c_str());
-            ps3rt_log("[wad] host texture seed RGBA %dx%d from \"%s\" (%s) dds=%zu\n",
-                      rw, rh, wad_ent.name.c_str(), fcc, dds_sz);
-            std::free(rgba);
+            int px = rw * rh;
+            ps3rt_log("[wad] decoded albedo[%d] %dx%d %s name=%s dds=%zu\n",
+                      ti, rw, rh, fcc, tname[0] ? tname : wad_ent.name.c_str(), dds_sz);
+            if (px >= best_px) {
+                if (best_rgba) std::free(best_rgba);
+                best_rgba = rgba;
+                best_w = rw; best_h = rh; best_px = px;
+                std::snprintf(best_name, sizeof(best_name), "%s",
+                              tname[0] ? tname : wad_ent.name.c_str());
+                std::memcpy(best_fcc, fcc, 5);
+            } else {
+                std::free(rgba);
+            }
+            ++seeded;
         } else {
-            ps3rt_log("[wad] dds_to_rgba failed for \"%s\" (%s)\n", wad_ent.name.c_str(), fcc);
+            ps3rt_log("[wad] dds_to_rgba failed[%d] %s\n", ti, fcc);
+            if (rgba) std::free(rgba);
         }
         std::free(dds);
-    } else {
-        ps3rt_log("[wad] no complete type-13 DDS in first %zu bytes of \"%s\" (try larger window or TS)\n",
-                  nwad, wad_ent.name.c_str());
+    }
+    if (best_rgba) {
+        rsx_texture_seed_set_rgba(best_rgba, best_w, best_h, best_name);
+        ps3rt_log("[wad] host texture seed RGBA %dx%d from \"%s\" (%s) primary of %d decoded\n",
+                  best_w, best_h, best_name, best_fcc, seeded);
+        std::free(best_rgba);
     }
 }
 

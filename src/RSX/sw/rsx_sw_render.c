@@ -71,6 +71,12 @@ static void sample_tex(const rsx_sw_tex* t, const uint8_t* mem, size_t msz,
         const uint8_t* rgba = 0;
         int sw = 0, sh = 0;
         if (rsx_texture_seed_get_rgba(&rgba, &sw, &sh, 0, 0) && rgba && sw > 0 && sh > 0) {
+            static int s_seed_samp;
+            if (s_seed_samp < 4) {
+                extern void ps3rt_log(const char* fmt, ...);
+                ps3rt_log("[rsx] SW host-seed sample %dx%d u=%.3f v=%.3f\n", sw, sh, (double)u, (double)v);
+                ++s_seed_samp;
+            }
             uint32_t x = (uint32_t)(u * (float)(sw > 1 ? sw - 1 : 1));
             uint32_t y = (uint32_t)(v * (float)(sh > 1 ? sh - 1 : 1));
             if (x >= (uint32_t)sw) x = (uint32_t)sw - 1u;

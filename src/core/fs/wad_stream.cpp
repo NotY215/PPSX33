@@ -1,6 +1,7 @@
 /* GOW WAD streaming parse (porter). Oracle: GOW3_WAD_Extractor type-13 / DDS. */
 #include "wad_stream.h"
 #include <cstring>
+#include <cstdio>
 #include <cstdlib>
 #include <vector>
 
@@ -303,6 +304,106 @@ static void dxt5_decode_block(const uint8_t* blk, uint8_t* out4x4_rgba) {
         out4x4_rgba[i * 4 + 2] = b[idx];
         out4x4_rgba[i * 4 + 3] = alpha[i];
     }
+}
+
+
+int wad_stream_count_textures(const uint8_t* wad, size_t wad_size) {
+    WadRecordView recs[512];
+    int n = wad_stream_parse_records(wad, wad_size, recs, 512);
+    int c = 0;
+    for (int i = 0; i < n; ++i)
+        if (recs[i].file_type == WAD_TEXTURE_TYPE) ++c;
+    return c;
+}
+
+int wad_stream_extract_dds_at(const uint8_t* wad, size_t wad_size,
+                              const uint8_t* ts, size_t ts_size, int index,
+                              uint8_t** dds_out, size_t* dds_size,
+                              int* out_w, int* out_h, char* fourcc4,
+                              char* name_out, int name_cap) {
+    if (dds_out) *dds_out = nullptr;
+    if (dds_size) *dds_size = 0;
+    if (index < 0) return 0;
+    WadRecordView recs[512];
+    int n = wad_stream_parse_records(wad, wad_size, recs, 512);
+    int seen = 0;
+    for (int i = 0; i < n; ++i) {
+        if (recs[i].file_type != WAD_TEXTURE_TYPE) continue;
+        if (recs[i].payload_size < 128) continue;
+        if (seen++ < index) continue;
+
+        const uint8_t* payload = wad + recs[i].payload_offset;
+        size_t psz = recs[i].payload_size;
+        size_t dds_off = (size_t)-1;
+        for (size_t o = 0; o + 4 <= psz; ++o) {
+            if (payload[o]=='D'&&payload[o+1]=='D'&&payload[o+2]=='S'&&payload[o+3]==' ') {
+                dds_off = o; break;
+            }
+        }
+        if (dds_off == (size_t)-1 || dds_off + 128 > psz) continue;
+
+        const uint8_t* dds = payload + dds_off;
+        int height = (int)u32le(dds + 12);
+        int width = (int)u32le(dds + 16);
+        int mips = (int)u32le(dds + 28);
+        if (mips < 1) mips = 1;
+        char fcc[5] = {};
+        std::memcpy(fcc, dds + 84, 4);
+        if (width <= 0 || height <= 0 || width > 8192 || height > 8192) continue;
+
+        uint32_t stream_offset = 0xFFFFFFFFu;
+        uint32_t inline_mips = (uint32_t)mips;
+        if (dds_off == 0x4C && psz >= 0x44) {
+            stream_offset = u32be(payload + 0x3C);
+            inline_mips = u32be(payload + 0x40);
+        }
+
+        std::vector<int> mip_sizes;
+        for (int level = 0; level < mips; ++level) {
+            int w = width >> level; if (w < 1) w = 1;
+            int h = height >> level; if (h < 1) h = 1;
+            mip_sizes.push_back(dds_mip_size(w, h, fcc));
+        }
+        int expected = 0;
+        for (int s : mip_sizes) expected += s;
+
+        const uint8_t* inline_data = dds + 128;
+        size_t inline_len = psz - dds_off - 128;
+        std::vector<uint8_t> rebuilt;
+        rebuilt.insert(rebuilt.end(), dds, dds + 128);
+
+        if (stream_offset == 0xFFFFFFFFu) {
+            if (inline_len < (size_t)expected) continue;
+            rebuilt.insert(rebuilt.end(), inline_data, inline_data + expected);
+        } else {
+            if (!ts || !ts_size) continue;
+            int streamed_count = mips - (int)inline_mips;
+            if (streamed_count < 0 || streamed_count > mips) continue;
+            int streamed = 0;
+            for (int level = 0; level < streamed_count; ++level) streamed += mip_sizes[level];
+            if ((size_t)stream_offset + (size_t)streamed > ts_size) continue;
+            rebuilt.insert(rebuilt.end(), ts + stream_offset, ts + stream_offset + streamed);
+            int inline_need = 0;
+            for (int level = streamed_count; level < mips; ++level) inline_need += mip_sizes[level];
+            if (inline_len < (size_t)inline_need) continue;
+            rebuilt.insert(rebuilt.end(), inline_data, inline_data + inline_need);
+        }
+
+        uint8_t* out = (uint8_t*)std::malloc(rebuilt.size());
+        if (!out) return 0;
+        std::memcpy(out, rebuilt.data(), rebuilt.size());
+        *dds_out = out;
+        if (dds_size) *dds_size = rebuilt.size();
+        if (out_w) *out_w = width;
+        if (out_h) *out_h = height;
+        if (fourcc4) { std::memcpy(fourcc4, fcc, 4); fourcc4[4] = 0; }
+        if (name_out && name_cap > 0)
+            std::snprintf(name_out, (size_t)name_cap, "%s", recs[i].name);
+        ps3rt_log("[wad] tex[%d] extracted name=%s %dx%d %s bytes=%zu\n",
+                  index, recs[i].name, width, height, fcc, rebuilt.size());
+        return 1;
+    }
+    return 0;
 }
 
 int wad_stream_dds_to_rgba(const uint8_t* dds, size_t dds_size,

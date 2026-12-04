@@ -172,9 +172,10 @@ static void rsx_host_sw_draw(uint8_t* mem, uint32_t arg) {
     if (tex)
         rsx_sw_set_tex0(&g_sw, tex, g_tex_stream.pitch, g_tex_stream.width, g_tex_stream.height, g_tex_stream.format);
     else {
+        /* Force unbound tex0 so SW sample_tex uses host RGBA seed */
+        rsx_sw_set_tex0(&g_sw, 0, 0, 0, 0, 0);
         static int s_notex;
         if (s_notex < 8) {
-            /* rsx_texture_seed_get_rgba from texture_stream/rsx_texture_seed.h (extern C) */
             const uint8_t* seedp = 0; int sw = 0, sh = 0;
             if (rsx_texture_seed_get_rgba(&seedp, &sw, &sh, 0, 0) && seedp && sw > 0) {
                 ps3rt_log("[rsx] sw-draw with tex=0 (using host-seed %dx%d) color=0x%x\n",
