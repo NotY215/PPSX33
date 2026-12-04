@@ -307,7 +307,7 @@ static void dxt5_decode_block(const uint8_t* blk, uint8_t* out4x4_rgba) {
 }
 
 
-int wad_stream_count_textures(const uint8_t* wad, size_t wad_size) {
+extern "C" int wad_stream_count_textures(const uint8_t* wad, size_t wad_size) {
     WadRecordView recs[512];
     int n = wad_stream_parse_records(wad, wad_size, recs, 512);
     int c = 0;
@@ -316,7 +316,7 @@ int wad_stream_count_textures(const uint8_t* wad, size_t wad_size) {
     return c;
 }
 
-int wad_stream_extract_dds_at(const uint8_t* wad, size_t wad_size,
+extern "C" int wad_stream_extract_dds_at(const uint8_t* wad, size_t wad_size,
                               const uint8_t* ts, size_t ts_size, int index,
                               uint8_t** dds_out, size_t* dds_size,
                               int* out_w, int* out_h, char* fourcc4,
