@@ -679,7 +679,7 @@ static void rsx_hle_fifo_service(void) {
     }
 
     /* Idle FIFO: limited boot seed so host present path stays alive. */
-    if (++s_idle < 3 || !(rsx_dx11_ready() || rsx_gl_ready()) || s_seed >= 128)
+    if (++s_idle < 3 || !(rsx_dx11_ready() || rsx_gl_ready()) || s_seed >= 2)
         return;
     gcm_inject_clear_draw();
     put = gcm_rd_ctrl_u32(g_gcm_control + 0) % fsz;
@@ -690,6 +690,13 @@ static void rsx_hle_fifo_service(void) {
     s_idle = 0;
     if (s_seed <= 6 || (s_seed & 15) == 0)
         ps3rt_log("[rsx] FIFO seed #%d put=0x%x\n", s_seed, put);
+    if (s_seed >= 2) {
+        static int s_offlog;
+        if (!s_offlog) {
+            ps3rt_log("[gcm] inject OFF — seed budget exhausted (max=2); waiting for guest FIFO\n");
+            ++s_offlog;
+        }
+    }
     if ((s_seed & 1) == 0) {
         ps3rt_rsx_flip(0);
         if (g_gcm_labels && g_gcm_labels + 4 <= g_mem_size)
@@ -1454,7 +1461,7 @@ PS3RT_API void ps3rt_progress_hw(void) {
             // Do not kill inject on inject's own cursor (was put=0x208 > 0x200).
             // Guest stream detection below.
             int did_inject = 0;
-            if (s_allow_inject && (put == get || put <= 0x80) && s_inj_flip != fc && s_boot_n < 256) {
+            if (s_allow_inject && (put == get || put <= 0x80) && s_inj_flip != fc && s_boot_n < 2) {
                 s_inj_flip = fc;
                 ++s_boot_n;
                 gcm_inject_clear_draw();

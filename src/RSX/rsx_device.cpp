@@ -90,6 +90,31 @@ static HWND g_hwnd = nullptr;
 static int g_gfx_api = 0; /* 0=OpenGL 4.5  1=DirectX 11 */
 static rsx_tex_stream g_tex_stream;
 static int g_draw_count = 0;
+static int g_guest_real_draws = 0; /* draws with count!=3 or non-inject signature */
+struct Nv4097Capture {
+    uint32_t va_offset[8];
+    uint32_t va_fmt[8];
+    uint32_t tex_offset;
+    uint32_t tex_format;
+    uint32_t color_offset;
+    uint32_t color_pitch;
+    int begin_mode;
+    uint32_t last_draw_arg;
+    uint32_t last_draw_count;
+    uint32_t methods_tex;
+    uint32_t methods_va;
+    uint32_t methods_draw;
+} g_nv4097 = {};
+static void nv4097_log_snapshot(const char* why) {
+    static int s_n;
+    if (s_n >= 24) return;
+    ps3rt_log("[rsx] NV4097 %s mode=%d draw_count=%u arg=0x%x va0=0x%x va1=0x%x tex=0x%x color=0x%x pitch=%u real_draws=%d\n",
+              why ? why : "", g_nv4097.begin_mode, g_nv4097.last_draw_count, g_nv4097.last_draw_arg,
+              g_nv4097.va_offset[0], g_nv4097.va_offset[1], g_nv4097.tex_offset,
+              g_nv4097.color_offset, g_nv4097.color_pitch, g_guest_real_draws);
+    ++s_n;
+}
+
 static uint32_t g_va_offset[8] = {};
 static uint32_t g_va_fmt[8] = {};
 static uint32_t g_clear_color = 0xFF202020u;
@@ -716,6 +741,20 @@ static void rsx_sink_on_draw(void* user, uint32_t method, uint32_t arg) {
 static bool rsx_state_apply_method(uint32_t method, uint32_t arg) {
     if (method >= 0x1680u && method < 0x1680u + 32u && ((method - 0x1680u) & 3u) == 0u) {
         g_va_offset[(method - 0x1680u) / 4u] = arg;
+        {
+            uint32_t ai = (method - 0x1680u) / 4u;
+            if (ai < 8u) {
+                g_nv4097.va_offset[ai] = arg;
+                g_nv4097.methods_va++;
+                if ((arg & 0x7fffffffu) != 0 && (arg & 0x7fffffffu) != 0x8930000u) {
+                    static int s_va;
+                    if (s_va < 16) {
+                        ps3rt_log("[rsx] NV4097 VA[%u]=0x%x (non-inject)\n", (unsigned)ai, (unsigned)arg);
+                        ++s_va;
+                    }
+                }
+            }
+        }
         rsx_sw_ensure(); rsx_sw_set_va(&g_sw, (int)((method - 0x1680u) / 4u), arg, g_va_fmt[(method - 0x1680u) / 4u]);
     }
     if (method >= 0x1740u && method < 0x1740u + 32u && ((method - 0x1740u) & 3u) == 0u) {
@@ -737,6 +776,7 @@ static bool rsx_state_apply_method(uint32_t method, uint32_t arg) {
     }
     if (method == 0x1808u)
         g_begin_mode = (int)arg;
+        g_nv4097.begin_mode = (int)arg;
 
     rsx_method_kind kind = rsx_classify_method(method);
     rsx_dispatch_method(rsx_dispatch_global(), method, arg);
@@ -776,7 +816,12 @@ static bool rsx_state_apply_method(uint32_t method, uint32_t arg) {
     if (kind == RSX_M_TEXTURE_OFFSET || kind == RSX_M_TEXTURE_FORMAT) {
         g_rsx.tex_offset = arg;
         rsx_tex_stream_set_offset(&g_tex_stream, arg);
-        { static int s_tm; if (s_tm < 16) { ps3rt_log("[rsx] tex method raw=0x%x host=0x%x\n", (unsigned)arg, (unsigned)(arg & 0x7FFFFFFFu)); ++s_tm; } }
+        { g_nv4097.tex_offset = arg; g_nv4097.methods_tex++;
+            static int s_tm; if (s_tm < 24) {
+                ps3rt_log("[rsx] NV4097 tex method=0x%x raw=0x%x host=0x%x\n",
+                    (unsigned)method, (unsigned)arg, (unsigned)(arg & 0x7FFFFFFFu));
+                ++s_tm; }
+            if ((arg & 0x7FFFFFFFu) != 0) nv4097_log_snapshot("tex-bind"); }
         rsx_sw_ensure(); rsx_sw_set_tex0(&g_sw, arg, 0, 256, 256, 0);
         ppsx33::rsx::rsx_texture_bind(0, arg, 0, g_rsx.width, g_rsx.height, 0);
         return true;
@@ -804,7 +849,12 @@ static bool rsx_state_apply_method(uint32_t method, uint32_t arg) {
     case 0x1d88: case 0x1a00: // texture offset unit0
         g_rsx.tex_offset = arg;
         rsx_tex_stream_set_offset(&g_tex_stream, arg);
-        { static int s_tm; if (s_tm < 16) { ps3rt_log("[rsx] tex method raw=0x%x host=0x%x\n", (unsigned)arg, (unsigned)(arg & 0x7FFFFFFFu)); ++s_tm; } }
+        { g_nv4097.tex_offset = arg; g_nv4097.methods_tex++;
+            static int s_tm; if (s_tm < 24) {
+                ps3rt_log("[rsx] NV4097 tex method=0x%x raw=0x%x host=0x%x\n",
+                    (unsigned)method, (unsigned)arg, (unsigned)(arg & 0x7FFFFFFFu));
+                ++s_tm; }
+            if ((arg & 0x7FFFFFFFu) != 0) nv4097_log_snapshot("tex-bind"); }
         rsx_sw_ensure(); rsx_sw_set_tex0(&g_sw, arg, 0, 256, 256, 0);
         ppsx33::rsx::rsx_texture_bind(0, arg, 0, g_rsx.width, g_rsx.height, 0);
         return true;
@@ -878,6 +928,24 @@ static void rsx_fifo_decode_word(uint8_t* mem, uint32_t method, uint32_t arg) {
             if (dc < 1) dc = 1;
             if (dc > 65535) dc = 65535;
             g_draw_count = dc;
+            g_nv4097.last_draw_arg = arg;
+            g_nv4097.last_draw_count = (uint32_t)dc;
+            g_nv4097.methods_draw++;
+            g_nv4097.color_offset = g_rsx.color_offset;
+            g_nv4097.color_pitch = g_rsx.color_pitch;
+            g_nv4097.tex_offset = g_rsx.tex_offset;
+            g_nv4097.begin_mode = g_begin_mode;
+            for (int i = 0; i < 8; ++i) g_nv4097.va_offset[i] = g_va_offset[i];
+            {
+                int is_inject = (dc == 3 && (g_va_offset[0] & 0x7fffffffu) == 0x8930000u);
+                if (!is_inject) {
+                    ++g_guest_real_draws;
+                    nv4097_log_snapshot("guest-draw");
+                } else {
+                    static int s_injdraw;
+                    if (s_injdraw < 4) { nv4097_log_snapshot("inject-draw"); ++s_injdraw; }
+                }
+            }
             rsx_host_sw_draw(mem, arg);
             int before = g_rsx.draws_guest_frame;
             rsx_draw_host(mem);
