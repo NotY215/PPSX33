@@ -1,8 +1,8 @@
 PPSX33 run log
 mode=launch_in_game_folder
 api=OpenGL45
-file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-03_22-20-07.txt
-[ps3rt] log file (in_game_folder): E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-03_22-20-07.txt
+file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-04_12-12-51.txt
+[ps3rt] log file (in_game_folder): E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-04_12-12-51.txt
 [stage] BOOT start
 [ps3rt] map seg0 VA=0x10000 filesz=0x4e76e0 memsz=0x4e76e0
 [ps3rt] map seg1 VA=0x500000 filesz=0x430c0 memsz=0x18f8a0
@@ -88,22 +88,46 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-03_22-20-
 [psarc] XX-J inflate block bidx=2220 z=60912 -> 65536 logical=0x90000
 [psarc] XX-J inflate block bidx=2221 z=64772 -> 65536 logical=0xa0000
 [psarc] XX-J inflate block bidx=2222 z=64367 -> 65536 logical=0xb0000
-[psarc] N virtual read ok path="/WAD/PS3_BE/BAS100.WAD" n=4194304 head=00140000 [boot-force]
+[psarc] N virtual read ok path="/WAD/PS3_BE/BAS100.WAD" n=12582912 head=00140000 [boot-force]
 [mesh] note type=0 size=3165696 name=SBP_BAS100
 [mesh] note type=0 size=10240 name=SBP_bas_mus
 [mesh] note type=0 size=25856 name=SBP_bas_amb
-[mesh] scan records=55 tex=2 mesh_candidates=3 small=50 window=4194304
-[psarc] N virtual read ok path="/WAD/PS3_BE/BAS100.TS" n=8388608 [boot-force-ts]
-[wad] parse: 55 records in 4194304 bytes (first name=WAD_Bas100 type=0)
-[wad] tex extracted name=TXF54AEC5D.6A34A8D4.dds 2048x2048 DXT5 bytes=5592560
+[mesh] scan records=149 tex=96 mesh_candidates=3 small=50 window=12582912 stored=3
+[mesh] host preview bind name=SBP_BAS100 type=0 size=3165696 floats~791424 (guest draws still drive topology)
+[psarc] N virtual read ok path="/WAD/PS3_BE/BAS100.TS" n=16777216 [boot-force-ts]
+[wad] type-13 count in window=96 (cap=12582912)
+[wad] tex[0] extracted name=TXF54AEC5D.6A34A8D4.dds 2048x2048 DXT5 bytes=5592560
 [wad] dds_to_rgba: decoded DXT5 2048x2048 real albedo
-[wad] host texture seed RGBA 2048x2048 from "/WAD/PS3_BE/BAS100.WAD" (DXT5) dds=5592560
+[wad] decoded albedo[0] 2048x2048 DXT5 name=TXF54AEC5D.6A34A8D4.dds dds=5592560
+[wad] tex[1] extracted name=TXE2633281.2AD4D804.dds 2048x2048 DXT5 bytes=5592560
+[wad] dds_to_rgba: decoded DXT5 2048x2048 real albedo
+[wad] decoded albedo[1] 2048x2048 DXT5 name=TXE2633281.2AD4D804.dds dds=5592560
+[wad] tex[2] extracted name=TXAF062F3F.9540E187.dds 2048x2048 DXT5 bytes=5592560
+[wad] dds_to_rgba: decoded DXT5 2048x2048 real albedo
+[wad] decoded albedo[2] 2048x2048 DXT5 name=TXAF062F3F.9540E187.dds dds=5592560
+[wad] tex[3] extracted name=TXEF9DD560.4E037852.dds 256x256 DXT5 bytes=87536
+[wad] dds_to_rgba: decoded DXT5 256x256 real albedo
+[wad] decoded albedo[3] 256x256 DXT5 name=TXEF9DD560.4E037852.dds dds=87536
+[wad] tex[4] extracted name=TXEF9DD560.4E037852.dds 256x256 DXT5 bytes=87536
+[wad] dds_to_rgba: decoded DXT5 256x256 real albedo
+[wad] decoded albedo[4] 256x256 DXT5 name=TXEF9DD560.4E037852.dds dds=87536
+[wad] tex[5] extracted name=TXEF9DD560.4E037852.dds 256x256 DXT5 bytes=87536
+[wad] dds_to_rgba: decoded DXT5 256x256 real albedo
+[wad] decoded albedo[5] 256x256 DXT5 name=TXEF9DD560.4E037852.dds dds=87536
+[wad] tex[6] extracted name=TXEF9DD560.4E037852.dds 256x256 DXT5 bytes=87536
+[wad] dds_to_rgba: decoded DXT5 256x256 real albedo
+[wad] decoded albedo[6] 256x256 DXT5 name=TXEF9DD560.4E037852.dds dds=87536
+[wad] tex[7] extracted name=TXEF9DD560.4E037852.dds 256x256 DXT5 bytes=87536
+[wad] dds_to_rgba: decoded DXT5 256x256 real albedo
+[wad] decoded albedo[7] 256x256 DXT5 name=TXEF9DD560.4E037852.dds dds=87536
+[wad] host texture seed RGBA 2048x2048 from "TXAF062F3F.9540E187.dds" (DXT5) primary of 8 decoded
 [asset] TOC inventory entries=9198 archives=32
 [asset]   kind=texture count=62
 [asset]   kind=audio count=7026
 [asset]   kind=json count=490
 [asset]   kind=wad count=808
 [asset]   kind=ts count=788
+[asset]   kind=lighting count=92358398
 [psarc] multi-stream warm archives=32 entries=9230 [boot-all]
 [audio] stream name=/SOUNDS/STREAMS/14B02BK.XVAG n=262144 from E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\ENGLISH.PSARC [boot-all]
 [audio] XVAG/VAG parse rate=0 ch=2 data_off=0x40 size=262080
@@ -196,6 +220,10 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-03_22-20-
 [rsx] OpenGL guest present frame=2 720x560 pitch=2880
 [rsx] OpenGL guest present frame=3 720x560 pitch=2880
 [rsx] sw-draw with tex=0 (using host-seed 2048x2048) color=0x8130000
+[rsx] SW host-seed sample 2048x2048 u=0.499 v=0.028
+[rsx] SW host-seed sample 2048x2048 u=0.501 v=0.028
+[rsx] SW host-seed sample 2048x2048 u=0.498 v=0.029
+[rsx] SW host-seed sample 2048x2048 u=0.499 v=0.029
 [rsx] sw-rast draw_id=2 mode=4 first=0 count=3 tris=1 va0=0x8930000 tex=0x0 color=0x8130000
 [rsx] OpenGL guest present frame=4 720x560 pitch=2880
 [rsx] present_host backend=0 color=0x8130000 720x560 pitch=2880
@@ -330,13 +358,62 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-03_22-20-
 [rsx] flip #20 guest=135 diag=138 draws=92 methods=26 packets=13 known=299 unk=0 put=0x958 get=0x958 color=0x8130000 720x560
 [rsx] XV-O draw method=0x1814 arg=0x2000000 count=0 tex=0x0 color=0x8130000 guest_frame=24
 [rsx] flip #21 guest=141 diag=144 draws=96 methods=26 packets=13 known=312 unk=0 put=0x9c0 get=0x9c0 color=0x8130000 720x560
-[stage] EXIT requested
-[ps3rt] exit requested
-[stage] EXIT requested
-[ps3rt] exit requested
-[stage] EXIT requested
-[ps3rt] exit requested
 [rsx] flip #22 guest=152 diag=156 draws=104 methods=52 packets=26 known=338 unk=0 put=0xa90 get=0xa90 color=0x8130000 720x560
+[rsx] guest-PUT put=0xa90 get=0x0 ref=0xa90
+[gcm] XXIV-B guest put=0xa90 get=0x0
+[rsx] flip #23 guest=153 diag=156 draws=104 methods=0 packets=0 known=338 unk=0 put=0xa90 get=0xa90 color=0x8130000 720x560
+[rsx] OpenGL guest present frame=161 720x560 pitch=2880
+[rsx] flip #24 guest=164 diag=168 draws=112 methods=52 packets=26 known=364 unk=0 put=0xb60 get=0xb60 color=0x8130000 720x560
+[rsx] guest-PUT put=0xbc8 get=0x0 ref=0xbc8
+[gcm] XXIV-B guest put=0xbc8 get=0x0
+[rsx] flip #25 guest=170 diag=174 draws=116 methods=26 packets=13 known=377 unk=0 put=0xbc8 get=0xbc8 color=0x8130000 720x560
+[rsx] flip #26 guest=176 diag=180 draws=120 methods=26 packets=13 known=390 unk=0 put=0xc30 get=0xc30 color=0x8130000 720x560
+[rsx] guest-PUT put=0xc98 get=0x0 ref=0xc98
+[gcm] XXIV-B guest put=0xc98 get=0x0
+[rsx] flip #27 guest=182 diag=186 draws=124 methods=26 packets=13 known=403 unk=0 put=0xc98 get=0xc98 color=0x8130000 720x560
+[rsx] FIFO seed #32 put=0xd00
+[rsx] flip #28 guest=188 diag=192 draws=128 methods=26 packets=13 known=416 unk=0 put=0xd00 get=0xd00 color=0x8130000 720x560
+[rsx] OpenGL guest present frame=193 720x560 pitch=2880
+[rsx] flip #29 guest=199 diag=204 draws=136 methods=52 packets=26 known=442 unk=0 put=0xdd0 get=0xdd0 color=0x8130000 720x560
+[rsx] guest-PUT put=0xdd0 get=0x0 ref=0xdd0
+[gcm] XXIV-B guest put=0xdd0 get=0x0
+[rsx] flip #30 guest=200 diag=204 draws=136 methods=0 packets=0 known=442 unk=0 put=0xdd0 get=0xdd0 color=0x8130000 720x560
+[rsx] flip #31 guest=211 diag=216 draws=144 methods=52 packets=26 known=468 unk=0 put=0xea0 get=0xea0 color=0x8130000 720x560
+[rsx] guest-PUT put=0xf08 get=0x0 ref=0xf08
+[rsx] flip #32 guest=217 diag=222 draws=148 methods=26 packets=13 known=481 unk=0 put=0xf08 get=0xf08 color=0x8130000 720x560
+[rsx] OpenGL guest present frame=225 720x560 pitch=2880
+[rsx] guest-PUT put=0xfd8 get=0x0 ref=0xfd8
+[rsx] guest-PUT put=0x1110 get=0x0 ref=0x1110
+[rsx] OpenGL guest present frame=257 720x560 pitch=2880
+[rsx] guest-PUT put=0x1248 get=0x0 ref=0x1248
+[rsx] guest-PUT put=0x1318 get=0x0 ref=0x1318
+[rsx] FIFO seed #48 put=0x1380
+[rsx] OpenGL guest present frame=289 720x560 pitch=2880
+[rsx] guest-PUT put=0x1450 get=0x0 ref=0x1450
+[rsx] guest-PUT put=0x1588 get=0x0 ref=0x1588
+[rsx] OpenGL guest present frame=321 720x560 pitch=2880
+[rsx] guest-PUT put=0x1658 get=0x0 ref=0x1658
+[rsx] guest-PUT put=0x1790 get=0x0 ref=0x1790
+[rsx] OpenGL guest present frame=353 720x560 pitch=2880
+[rsx] guest-PUT put=0x18c8 get=0x0 ref=0x18c8
+[rsx] guest-PUT put=0x1998 get=0x0 ref=0x1998
+[rsx] FIFO seed #64 put=0x1a00
+[rsx] OpenGL guest present frame=385 720x560 pitch=2880
+[rsx] guest-PUT put=0x1ad0 get=0x0 ref=0x1ad0
+[rsx] guest-PUT put=0x1c08 get=0x0 ref=0x1c08
+[rsx] OpenGL guest present frame=417 720x560 pitch=2880
+[rsx] guest-PUT put=0x1cd8 get=0x0 ref=0x1cd8
+[rsx] guest-PUT put=0x1e10 get=0x0 ref=0x1e10
+[rsx] OpenGL guest present frame=449 720x560 pitch=2880
+[rsx] guest-PUT put=0x1f48 get=0x0 ref=0x1f48
+[rsx] guest-PUT put=0x2018 get=0x0 ref=0x2018
+[rsx] FIFO seed #80 put=0x2080
+[stage] EXIT requested
+[ps3rt] exit requested
+[stage] EXIT requested
+[ps3rt] exit requested
+[stage] EXIT requested
+[ps3rt] exit requested
 [ps3rt] force exit
 
 --- log end ---
