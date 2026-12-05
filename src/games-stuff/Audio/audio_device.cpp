@@ -37,9 +37,12 @@ static int g_wh_idx = 0;
 static IXAudio2* g_xa = nullptr;
 static IXAudio2MasteringVoice* g_xa_master = nullptr;
 static IXAudio2SourceVoice* g_xa_src = nullptr;
+static std::vector<int16_t> g_last_pcm;
+static size_t g_last_pcm_frames = 0;
+
 static int g_xa_ready = 0;
 static int g_xa_failed = 0;
-static int16_t g_xa_pcm[4][2048];
+static int16_t g_xa_pcm[8][2048];
 static int g_xa_idx = 0;
 static uint32_t g_audio_block = 256;
 static uint64_t g_audio_read_idx = 0;
@@ -197,7 +200,7 @@ static void audio_queue_s16(const int16_t* samples, size_t nframes) {
         while (left > 0) {
             XAUDIO2_VOICE_STATE st{};
             g_xa_src->GetState(&st);
-            if (st.BuffersQueued >= 3) break; // backpressure
+            if (st.BuffersQueued >= 8) break; // deeper queue = less stutter
             size_t cap = sizeof(g_xa_pcm[0]) / 4;
             size_t n = left < cap ? left : cap;
             std::memcpy(g_xa_pcm[g_xa_idx], src, n * 4);
@@ -206,7 +209,7 @@ static void audio_queue_s16(const int16_t* samples, size_t nframes) {
             xb.AudioBytes = (UINT32)(n * 4);
             xb.pAudioData = (const BYTE*)g_xa_pcm[g_xa_idx];
             g_xa_src->SubmitSourceBuffer(&xb);
-            g_xa_idx = (g_xa_idx + 1) & 3;
+            g_xa_idx = (g_xa_idx + 1) & 7;
             src += n * 2;
             left -= n;
         }
@@ -253,6 +256,8 @@ extern "C" int xvag_play_host(const uint8_t* data, size_t size, size_t max_frame
     if (src_rate == 48000) {
         audio_host_open();
         audio_queue_s16(pcm.data(), frames);
+        g_last_pcm.assign(pcm.data(), pcm.data() + frames * 2);
+        g_last_pcm_frames = frames;
     } else {
         size_t out_frames = (size_t)((uint64_t)frames * 48000ull / (uint64_t)src_rate);
         if (out_frames < 1) out_frames = 1;
@@ -266,6 +271,8 @@ extern "C" int xvag_play_host(const uint8_t* data, size_t size, size_t max_frame
         }
         audio_host_open();
         audio_queue_s16(out.data(), out_frames);
+        g_last_pcm.assign(out.data(), out.data() + out_frames * 2);
+        g_last_pcm_frames = out_frames;
         frames = out_frames;
     }
     static int s_play;
@@ -324,7 +331,13 @@ PS3RT_API void ps3rt_audio_tick(void) {
             g_xa_src->Start(0);
         if (st.BuffersQueued < 2) {
             static int16_t quiet[960 * 2];
-            audio_queue_s16(quiet, 480);
+            if (g_last_pcm_frames > 0 && !g_last_pcm.empty()) {
+                size_t n = g_last_pcm_frames > 480 ? 480 : g_last_pcm_frames;
+                audio_queue_s16(g_last_pcm.data(), n);
+            } else {
+                audio_queue_s16(quiet, 480);
+            }
+            /* refill last XVAG window when underrunning */
             static int s_k = 0;
             if (s_k < 6) {
                 ps3rt_log("[audio] XAudio2 keepalive queued=%u\n", st.BuffersQueued);
@@ -341,7 +354,13 @@ PS3RT_API void ps3rt_audio_tick(void) {
     }
     if (queued < 2) {
         static int16_t quiet[960 * 2];
-        audio_queue_s16(quiet, 480);
+        if (g_last_pcm_frames > 0 && !g_last_pcm.empty()) {
+                size_t n = g_last_pcm_frames > 480 ? 480 : g_last_pcm_frames;
+                audio_queue_s16(g_last_pcm.data(), n);
+            } else {
+                audio_queue_s16(quiet, 480);
+            }
+            /* refill last XVAG window when underrunning */
         static int s_k = 0;
         if (s_k < 6) { ps3rt_log("[audio] XXV-I keepalive buffers (queued=%d)\n", queued); ++s_k; }
     }

@@ -57,6 +57,7 @@ static void rsx_force_host_res(uint32_t* w, uint32_t* h) {
 #endif
 
 extern "C" void ps3rt_log(const char* fmt, ...);
+extern "C" void mesh_stream_host_raster_marker(unsigned color_offset, unsigned pitch, unsigned w, unsigned h);
 extern "C" const char* ps3rt_get_game_name(void);
 extern "C" uint8_t* ps3rt_guest_mem_ptr(void);
 extern "C" size_t ps3rt_guest_mem_size(void);
@@ -213,6 +214,16 @@ static void rsx_host_sw_draw(uint8_t* mem, uint32_t arg) {
         }
     }
     rsx_sw_draw_arrays(&g_sw, mem, ps3rt_guest_mem_size(), arg, (int)g_rsx.draws);
+    {
+        static int s_mesh_once;
+        if (!s_mesh_once && g_rsx.color_offset) {
+            uint32_t pw = g_rsx.width ? g_rsx.width : 720;
+            uint32_t ph = g_rsx.height ? g_rsx.height : 560;
+            uint32_t pitch = g_rsx.color_pitch ? g_rsx.color_pitch : pw * 4u;
+            mesh_stream_host_raster_marker(g_rsx.color_offset, pitch, pw, ph);
+            ++s_mesh_once;
+        }
+    }
     /* Present color surface on active backend (OpenGL or DirectX11) */
     if (g_rsx.color_offset && mem) {
         uint32_t pitchb = g_rsx.color_pitch ? g_rsx.color_pitch : (w * 4u);

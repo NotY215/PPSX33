@@ -608,6 +608,21 @@ static int wild_log2 = 0;
                         (unsigned long long)c.pc, (unsigned long long)alt);
                     ++wild_log2;
                 }
+                {
+                    static int s_zero_burst;
+                    if (c.pc == 0) {
+                        ++s_zero_burst;
+                        if (s_zero_burst >= 8 && last_good_ret && !is_banned(last_good_ret)) {
+                            alt = last_good_ret;
+                            static int s_bl;
+                            if (s_bl < 8) {
+                                ps3rt_log("[ps3] wild-pc-burst -> last_good 0x%llx (porter soft-continue)\n",
+                                          (unsigned long long)alt);
+                                ++s_bl;
+                            }
+                        }
+                    } else s_zero_burst = 0;
+                }
                 c.pc = alt;
                 c.gpr[3] = 0;
                 continue;

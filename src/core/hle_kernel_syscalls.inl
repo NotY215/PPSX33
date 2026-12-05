@@ -710,15 +710,42 @@ static void rsx_hle_fifo_service(void) {
 
 
 // XX-I: fuller cellGcmSys HLE — display buffers, flip lifecycle, map/offset, tiles/zcull stubs
+static void gcm_log_nid(uint32_t nid, uint32_t put0, uint32_t put1, const char* tag) {
+    static int s_n;
+    if (s_n < 48) {
+        ps3rt_log("[gcm] call nid=0x%08X %s put 0x%x -> 0x%x\n",
+                  nid, tag ? tag : "", put0, put1);
+        ++s_n;
+    }
+}
 static int gcm_hle(PPUContext* c, uint32_t nid) {
     if (!c) return -1;
     gcm_ensure_state();
-    auto ok = [&]() { c->gpr[3] = 0; return 0; };
+    uint32_t put_before = 0, get_before = 0;
+    if (g_gcm_control) {
+        put_before = gcm_rd_ctrl_u32(g_gcm_control + 0);
+        get_before = gcm_rd_ctrl_u32(g_gcm_control + 4);
+    }
+    auto ok = [&]() {
+        uint32_t put1 = g_gcm_control ? gcm_rd_ctrl_u32(g_gcm_control + 0) : 0;
+        if (put1 != put_before)
+            gcm_log_nid(nid, put_before, put1, "put-advanced");
+        c->gpr[3] = 0; return 0;
+    };
     auto fail = [&](int code) { c->gpr[3] = (uint64_t)(int64_t)code; return 0; };
 
     switch (nid) {
     case 0x15BAE46B: // InitBody
+    {
+        /* Native init: publish empty FIFO cursor so RSX control is live (no fake geometry). */
+        if (g_gcm_control && g_gcm_fifo) {
+            uint32_t put = gcm_rd_ctrl_u32(g_gcm_control + 0);
+            ps3rt_rsx_set_put(put);
+            if (g_mem) ps3rt_rsx_flush(g_mem);
+            gcm_log_nid(nid, put_before, put, "InitBody");
+        }
         return ok();
+    }
     case 0x55A14C05: // GetControlRegister
         if (c->gpr[3] && c->gpr[3] + 8 <= g_mem_size) wr_be64_guest(c->gpr[3], g_gcm_control);
         return ok();
@@ -765,8 +792,8 @@ static int gcm_hle(PPUContext* c, uint32_t nid) {
                 uint32_t get = gcm_rd_ctrl_u32(g_gcm_control + 4);
                 if (put == get || put <= 0x80u) {
                     static int s_flip_inj = 0;
-                    gcm_inject_clear_draw();
-                    if (s_flip_inj < 16) {
+                    if (s_flip_inj < 2) {
+                        gcm_inject_clear_draw();
                         ps3rt_log("[gcm] SetFlip FIFO kick inject fb=%u put=0x%x get=0x%x\n",
                             id, put, get);
                         ++s_flip_inj;
@@ -858,9 +885,33 @@ static int gcm_hle(PPUContext* c, uint32_t nid) {
     case 0x9DC3136B: // GetCurrentDisplayBufferId
         c->gpr[3] = g_gcm_current_fb;
         return 0;
+    
+    case 0xBD945825: // cellGcmFlush (common)
+    case 0x25B05003: // cellGcmFlush alt
+    case 0xF80196BF: // flush-ish
+    {
+        uint32_t put0 = g_gcm_control ? gcm_rd_ctrl_u32(g_gcm_control + 0) : 0;
+        if (g_mem && g_gcm_control) {
+            uint32_t put = gcm_rd_ctrl_u32(g_gcm_control + 0);
+            ps3rt_rsx_set_put(put);
+            ps3rt_rsx_flush(g_mem);
+            uint32_t ng = ps3rt_rsx_get_get();
+            wr_be32_guest(g_gcm_control + 4, ng);
+            gcm_log_nid(nid, put0, put, "Flush");
+        }
+        return ok();
+    }
     case 0x0F9BB8AA: // SetDefaultCommandBuffer
     case 0xA53D12AF: // SetDefaultFifoSize
+    {
+        if (g_gcm_fifo && g_gcm_control) {
+            uint32_t put = gcm_rd_ctrl_u32(g_gcm_control + 0);
+            ps3rt_rsx_set_put(put);
+            if (g_mem) ps3rt_rsx_flush(g_mem);
+            gcm_log_nid(nid, put_before, put, "SetDefaultCommandBuffer");
+        }
         return ok();
+    }
     case 0xA114EC67: // MapMainMemory
     case 0xA547ADDF: // MapEaIoAddress
     case 0x3A33F0FD: // MapEaIoAddressWithFlags
