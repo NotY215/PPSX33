@@ -311,8 +311,15 @@ while (!c.halted) {
         if (xiv_same == 4096) {
             ps3rt_progress_hw();
             ++progress_pokes;
+            static int s_hb;
+            if (s_hb < 32) {
+                ps3rt_log("[ps3] PPU heartbeat pc=0x%llx lr=0x%llx dwell=%llu (leave Phase-M/stub)\n",
+",
+                    (unsigned long long)c.pc, (unsigned long long)c.lr, (unsigned long long)xiv_same);
+                ++s_hb;
+            }
         }
-        if (xiv_same > 0 && (xiv_same % 65536) == 0) {
+        if (xiv_same > 0 && (xiv_same % 4096) == 0) {
             if (xiv_log < 16) {
                 ps3rt_log("[ps3] Phase XIV dwell pc=0x%llx n=%llu — HW poke\n",
                     (unsigned long long)c.pc, (unsigned long long)xiv_same);
@@ -320,7 +327,7 @@ while (!c.halted) {
             }
             ps3rt_progress_hw();
             ++progress_pokes;
-            if (xiv_same >= 262144) {
+            if (xiv_same >= 8192) {
                 uint64_t alt = recover_return_pc(c, chunks, n, c.pc, ban_lr, nban, rban, nrban);
                 if (!alt && last_good_ret && !is_banned(last_good_ret)) alt = last_good_ret;
                 if (alt && alt != c.pc) {

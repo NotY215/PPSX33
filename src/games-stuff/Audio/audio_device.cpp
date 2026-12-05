@@ -39,6 +39,8 @@ static IXAudio2MasteringVoice* g_xa_master = nullptr;
 static IXAudio2SourceVoice* g_xa_src = nullptr;
 static std::vector<int16_t> g_last_pcm;
 static size_t g_last_pcm_frames = 0;
+static size_t g_pcm_play_pos = 0;
+
 
 static int g_xa_ready = 0;
 static int g_xa_failed = 0;
@@ -144,13 +146,13 @@ static void audio_host_open() {
         }
     }
     if (g_xa_ready) {
-        int16_t tone[48000 / 10 * 2];
-        for (int i = 0; i < 48000 / 10; ++i) {
+        int16_t tone[48000 / 30 * 2]; /* ~33ms softer boot beep */
+        for (int i = 0; i < 48000 / 30; ++i) {
             int16_t s = (int16_t)(8000.0 * sin(2.0 * 3.14159265 * 440.0 * i / 48000.0));
             tone[i * 2] = s; tone[i * 2 + 1] = s;
         }
-        audio_queue_s16(tone, 48000 / 10);
-        ps3rt_log("[audio] XXVI XAudio2 prove-tone 440Hz 100ms queued\n");
+        audio_queue_s16(tone, 48000 / 30);
+        ps3rt_log("[audio] XXVI XAudio2 prove-tone 440Hz ~33ms queued\n");
         return;
     }
 
@@ -179,13 +181,13 @@ static void audio_host_open() {
     }
     ps3rt_log("[audio] G/K host waveOut 48kHz stereo ready (4 buffers)\n");
     {
-        int16_t tone[48000 / 10 * 2];
-        for (int i = 0; i < 48000 / 10; ++i) {
+        int16_t tone[48000 / 30 * 2]; /* ~33ms softer boot beep */
+        for (int i = 0; i < 48000 / 30; ++i) {
             int16_t s = (int16_t)(8000.0 * sin(2.0 * 3.14159265 * 440.0 * i / 48000.0));
             tone[i * 2] = s; tone[i * 2 + 1] = s;
         }
-        audio_queue_s16(tone, 48000 / 10);
-        ps3rt_log("[audio] XXIV prove-tone 440Hz 100ms queued\n");
+        audio_queue_s16(tone, 48000 / 30);
+        ps3rt_log("[audio] XXIV prove-tone 440Hz ~33ms queued\n");
     }
 #endif
 }
@@ -258,6 +260,7 @@ extern "C" int xvag_play_host(const uint8_t* data, size_t size, size_t max_frame
         audio_queue_s16(pcm.data(), frames);
         g_last_pcm.assign(pcm.data(), pcm.data() + frames * 2);
         g_last_pcm_frames = frames;
+        g_pcm_play_pos = 0;
     } else {
         size_t out_frames = (size_t)((uint64_t)frames * 48000ull / (uint64_t)src_rate);
         if (out_frames < 1) out_frames = 1;
@@ -273,6 +276,7 @@ extern "C" int xvag_play_host(const uint8_t* data, size_t size, size_t max_frame
         audio_queue_s16(out.data(), out_frames);
         g_last_pcm.assign(out.data(), out.data() + out_frames * 2);
         g_last_pcm_frames = out_frames;
+        g_pcm_play_pos = 0;
         frames = out_frames;
     }
     static int s_play;
@@ -332,12 +336,18 @@ PS3RT_API void ps3rt_audio_tick(void) {
         if (st.BuffersQueued < 2) {
             static int16_t quiet[960 * 2];
             if (g_last_pcm_frames > 0 && !g_last_pcm.empty()) {
-                size_t n = g_last_pcm_frames > 480 ? 480 : g_last_pcm_frames;
-                audio_queue_s16(g_last_pcm.data(), n);
+                size_t n = 960; /* 20ms @48k — continuous */
+                if (g_pcm_play_pos >= g_last_pcm_frames) g_pcm_play_pos = 0;
+                size_t left = g_last_pcm_frames - g_pcm_play_pos;
+                if (n > left) n = left;
+                if (n > 0) {
+                    audio_queue_s16(g_last_pcm.data() + g_pcm_play_pos * 2, n);
+                    g_pcm_play_pos += n;
+                }
             } else {
                 audio_queue_s16(quiet, 480);
             }
-            /* refill last XVAG window when underrunning */
+            /* continuous XVAG loop refill */
             static int s_k = 0;
             if (s_k < 6) {
                 ps3rt_log("[audio] XAudio2 keepalive queued=%u\n", st.BuffersQueued);
@@ -355,8 +365,14 @@ PS3RT_API void ps3rt_audio_tick(void) {
     if (queued < 2) {
         static int16_t quiet[960 * 2];
         if (g_last_pcm_frames > 0 && !g_last_pcm.empty()) {
-                size_t n = g_last_pcm_frames > 480 ? 480 : g_last_pcm_frames;
-                audio_queue_s16(g_last_pcm.data(), n);
+                size_t n = 960;
+                if (g_pcm_play_pos >= g_last_pcm_frames) g_pcm_play_pos = 0;
+                size_t left = g_last_pcm_frames - g_pcm_play_pos;
+                if (n > left) n = left;
+                if (n > 0) {
+                    audio_queue_s16(g_last_pcm.data() + g_pcm_play_pos * 2, n);
+                    g_pcm_play_pos += n;
+                }
             } else {
                 audio_queue_s16(quiet, 480);
             }

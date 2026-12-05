@@ -995,7 +995,7 @@ static int gcm_hle(PPUContext* c, uint32_t nid) {
         return ok();
     default: {
         static int s_unk = 0;
-        if (s_unk < 40) {
+        if (s_unk < 120) {
             ps3rt_log("[gcm] XX-I unhandled nid=0x%08X -> OK\n", nid);
             ++s_unk;
         }
@@ -1127,11 +1127,12 @@ static int prx_dispatch(PPUContext* c, uint32_t maybe_nid, int kind) {
     if (maybe_nid == 0) { c->gpr[3] = 0; return 0; }
     const NidEntry* e = nid_lookup(maybe_nid);
     if (e) {
-        if (g_prx_log < 40) {
+        int is_gcm = e->module && (std::strstr(e->module, "Gcm") || std::strstr(e->module, "gcm"));
+        if (g_prx_log < 200 || is_gcm) {
             ps3rt_log("[prx] stub kind=%d %s pc=0x%llx nid=0x%08X lr=0x%llx r11=0x%llx\n",
                 kind, e->module ? e->module : "?", (unsigned long long)c->pc, e->nid,
                 (unsigned long long)c->lr, (unsigned long long)c->gpr[11]);
-            ++g_prx_log;
+            if (!is_gcm) ++g_prx_log;
         }
         if (kind == 1 || (e->module && (std::strstr(e->module, "Gcm") || std::strstr(e->module, "gcm")))) {
             return gcm_hle(c, e->nid);
@@ -1203,6 +1204,9 @@ static int prx_dispatch(PPUContext* c, uint32_t maybe_nid, int kind) {
                     case 0x0003: mapn = "cellRtc"; break;
                     case 0x0005: mapn = "cellFs"; break;
                     case 0x0008: mapn = "cellAudio"; break;
+                    case 0x000d: mapn = "cellGcmSys"; break;
+                    case 0x000e: mapn = "cellGcmSys"; break;
+                    case 0x0002: mapn = "cellGcmSys"; break;
                     case 0x000a: mapn = "cellFont"; break;
                     case 0x0011: mapn = "cellSpurs"; break;
                     case 0x001c: mapn = "cellSync"; break;
@@ -1224,6 +1228,14 @@ static int prx_dispatch(PPUContext* c, uint32_t maybe_nid, int kind) {
                 if (!mname[0] && e->name) std::strncpy(mname, e->name, sizeof(mname)-1);
                 if (!mname[0]) std::strncpy(mname, "sysmodule", sizeof(mname)-1);
                 prx_try_load_named(mname);
+                if (std::strstr(mname, "Gcm") || std::strstr(mname, "gcm") || std::strstr(mname, "GCM")) {
+                    prx_try_load_named("cellGcmSys");
+                    static int s_gcm_load;
+                    if (s_gcm_load < 8) {
+                        ps3rt_log("[prx] LoadModule gcm surface name=%s — cellGcmSys HLE ready\n", mname);
+                        ++s_gcm_load;
+                    }
+                }
             }
             c->gpr[3] = 0; return 0;
         }
@@ -1268,7 +1280,7 @@ static int prx_dispatch(PPUContext* c, uint32_t maybe_nid, int kind) {
     prx_note_hit(maybe_nid, 2);
     ++g_prx_unknown_n;
     static int s_unk = 0;
-    if (s_unk < 40) {
+    if (s_unk < 120) {
         ps3rt_log("[prx] XXV-G UNKNOWN nid=0x%08X kind=%d (total_unknown=%d)\n",
             maybe_nid, kind, g_prx_unknown_n);
         ++s_unk;

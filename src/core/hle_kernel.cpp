@@ -218,7 +218,10 @@ PS3RT_API void ps3rt_touch(uint64_t, size_t) {
     static uint32_t s_log = 0;
     if ((++s_n & 0x1FFF) == 0) {
         ps3rt_progress_hw();
-        if (s_log < 12) { ps3rt_log("[ps3] Phase M touch-progress n=%u\n", s_n); ++s_log; }
+        if (s_log < 4) {
+            ps3rt_log("[ps3] Phase M touch-progress n=%u (capped; PPU must leave stub islands)\n", s_n);
+            ++s_log;
+        }
     }
 }
 static uint32_t rd_le32(const uint8_t* p) { uint32_t v; std::memcpy(&v, p, 4); return v; }

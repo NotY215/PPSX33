@@ -1344,7 +1344,7 @@ static void psarc_boot_stream_all_linked(void) {
                           ent.name.c_str(), info.sample_rate, info.channels,
                           info.data_offset, info.data_size);
                 if (parsed <= 3)
-                    xvag_play_host(buf.data(), n, 48000);
+                    xvag_play_host(buf.data(), n, 96000); /* ~2s continuous */
             } else {
                 /* magic search inside window */
                 for (size_t o = 0; o + 4 < n; ++o) {
