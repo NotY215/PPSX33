@@ -314,7 +314,6 @@ while (!c.halted) {
             static int s_hb;
             if (s_hb < 32) {
                 ps3rt_log("[ps3] PPU heartbeat pc=0x%llx lr=0x%llx dwell=%llu (leave Phase-M/stub)\n",
-",
                     (unsigned long long)c.pc, (unsigned long long)c.lr, (unsigned long long)xiv_same);
                 ++s_hb;
             }
