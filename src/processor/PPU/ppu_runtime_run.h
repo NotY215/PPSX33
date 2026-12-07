@@ -317,10 +317,11 @@ while (!c.halted) {
                 int slot = -1, empty = -1, weak = 0;
                 for (int i = 0; i < 16; ++i) {
                     if (hist_pc[i] == pc4) { slot = i; break; }
-                    if (!hist_pc[i] && empty < 0) empty = i;
+                    if (hist_pc[i] == 0 && empty < 0) empty = i;
                     if (hist_n[i] < hist_n[weak]) weak = i;
                 }
                 if (slot < 0) slot = (empty >= 0) ? empty : weak;
+                if (slot < 0) slot = 0;
                 hist_pc[slot] = pc4;
                 if (hist_n[slot] < 0xFFFFFFFFu) ++hist_n[slot];
             }
@@ -348,7 +349,6 @@ while (!c.halted) {
             static int s_thb;
             if (s_thb < 48) {
                 ps3rt_log("[ps3] PPU tick-hb pc=0x%llx lr=0x%llx in_chunk=%d ticks=%llu\n",
-
                     (unsigned long long)c.pc, (unsigned long long)c.lr, in_c,
                     (unsigned long long)s_slice_ticks);
                 ++s_thb;
@@ -512,7 +512,7 @@ while (!c.halted) {
                                 st1 = rd64(c, c.gpr[1] + 8);
                             }
                             uint64_t ranked = 0;
-                            uint64_t cands[5];
+                            uint64_t cands[5] = {0, 0, 0, 0, 0};
                             cands[0] = c.lr;
                             cands[1] = last_good_ret;
                             cands[2] = st0;

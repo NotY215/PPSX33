@@ -69,6 +69,11 @@ PS3RT_API void ps3rt_progress_hw(void) {
                 ++s_put_log;
             }
             s_last_put = put;
+        } else {
+            static int s_idle = 0;
+            if ((++s_idle % 64) == 0 && s_idle <= 64 * 16) {
+                ps3rt_log("[rsx] fifo-idle put=get=0x%x (waiting guest GCM stream)\n", put);
+            }
         }
 
         if (put != get) {

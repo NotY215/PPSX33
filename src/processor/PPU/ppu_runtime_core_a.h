@@ -14,13 +14,18 @@
 #if defined(_MSC_VER)
   #include <stdlib.h>
   #include <intrin.h>
-  #ifdef PS3RT_BUILD_DLL
-    #define PS3RT_API extern "C" __declspec(dllexport)
-  #else
-    #define PS3RT_API extern "C" __declspec(dllimport)
-  #endif
-#else
-  #define PS3RT_API extern "C" __attribute__((visibility("default")))
+#endif
+/* Guard against redefinition when import_stub_map.h or core_b.h already defined PS3RT_API */
+#ifndef PS3RT_API
+#  if defined(_MSC_VER)
+#    ifdef PS3RT_BUILD_DLL
+#      define PS3RT_API extern "C" __declspec(dllexport)
+#    else
+#      define PS3RT_API extern "C" __declspec(dllimport)
+#    endif
+#  else
+#    define PS3RT_API extern "C" __attribute__((visibility("default")))
+#  endif
 #endif
 
 struct PPUContext {
