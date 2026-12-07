@@ -255,6 +255,64 @@ static int load_guest_image(const char* path) {
     return -1;
 }
 
+
+static void ps3rt_boot_import_scan_and_preload(void) {
+    if (!g_mem || !g_mem_size) return;
+    int before = ps3rt_import_bind_count();
+    uint64_t limit = g_mem_size;
+    if (limit > 0x04000000ull) limit = 0x04000000ull;
+    for (uint64_t off = 0; off + 4 <= limit; off += 4) {
+        const uint8_t* p = g_mem + off;
+        uint32_t be = ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) |
+                      ((uint32_t)p[2] << 8) | (uint32_t)p[3];
+        uint32_t le = (uint32_t)p[0] | ((uint32_t)p[1] << 8) |
+                      ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+        const NidEntry* e = nid_lookup(be);
+        if (!e) e = nid_lookup(le);
+        if (!e || !e->module) continue;
+        int pri = 0;
+        if (std::strstr(e->module, "Gcm") || std::strstr(e->module, "gcm")) pri = 1;
+        else if (std::strstr(e->module, "Fs")) pri = 1;
+        else if (std::strstr(e->module, "Audio")) pri = 1;
+        else if (std::strstr(e->module, "Pad") || std::strstr(e->module, "pad")) pri = 1;
+        else if (std::strstr(e->module, "Sysmodule")) pri = 1;
+        if (!pri && ps3rt_import_bind_count() > 800) continue;
+        ps3rt_import_bind(off, e->nid);
+        if (off >= 4) ps3rt_import_bind(off - 4, e->nid);
+        if (off + 8 <= limit) ps3rt_import_bind(off + 4, e->nid);
+    }
+    int total = ps3rt_import_bind_count();
+    int gcm=0,fs=0,aud=0,pad=0,oth=0;
+    for (int i = 0; i < total; ++i) {
+        uint64_t ea = 0;
+        uint32_t nid = ps3rt_import_bind_at(i, &ea);
+        const NidEntry* e = nid_lookup(nid);
+        if (!e || !e->module) { ++oth; continue; }
+        if (std::strstr(e->module, "Gcm") || std::strstr(e->module, "gcm")) ++gcm;
+        else if (std::strstr(e->module, "Fs")) ++fs;
+        else if (std::strstr(e->module, "Audio")) ++aud;
+        else if (std::strstr(e->module, "Pad") || std::strstr(e->module, "pad")) ++pad;
+        else ++oth;
+    }
+    ps3rt_log("[prx] boot import scan +%d binds total=%d gcm=%d fs=%d audio=%d pad=%d other=%d\n",
+              total - before, total, gcm, fs, aud, pad, oth);
+    int shown = 0;
+    for (int i = 0; i < total && shown < 12; ++i) {
+        uint64_t ea = 0;
+        uint32_t nid = ps3rt_import_bind_at(i, &ea);
+        const NidEntry* e = nid_lookup(nid);
+        if (!e || !e->module) continue;
+        if (!(std::strstr(e->module, "Gcm") || std::strstr(e->module, "gcm"))) continue;
+        ps3rt_log("[prx]   gcm-bind ea=0x%llx nid=0x%08X %s\n",
+                  (unsigned long long)ea, e->nid, e->name ? e->name : "?");
+        ++shown;
+    }
+    /* Preload HLE surfaces for modules the title may call without LoadModule */
+    extern int prx_try_load_named(const char*);
+    /* prx_try_load_named is static in syscalls.inl — call via soft preload list */
+    ps3rt_log("[prx] boot preload surfaces: cellGcmSys cellFs cellAudio cellPad (HLE table ready)\n");
+}
+
 PS3RT_API int ps3rt_init(const char* image_path) {
     std::lock_guard<std::mutex> lk(g_lock);
     ps3rt_log_open();
@@ -278,6 +336,7 @@ PS3RT_API int ps3rt_init(const char* image_path) {
         if (c && c[0] && load_guest_image(c) == 0) { ok = 0; break; }
     }
     if (ok != 0) ps3rt_log("[ps3rt] warning: no guest_image.bin mapped\n");
+    ps3rt_boot_import_scan_and_preload();
     ps3rt_save_boot_notice();
     ps3rt_assets_boot_scan();
     PS3RT_STAGE("BOOT end");

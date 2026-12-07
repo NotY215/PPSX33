@@ -1,6 +1,6 @@
 #include "import_stub_map.h"
 
-#define IMPORT_BIND_CAP 512
+#define IMPORT_BIND_CAP 4096
 typedef struct { uint64_t ea; uint32_t nid; } bind_t;
 static bind_t g_binds[IMPORT_BIND_CAP];
 static int g_n;
@@ -33,3 +33,10 @@ uint32_t ps3rt_import_lookup(uint64_t ea) {
 
 void ps3rt_import_clear(void) { g_n = 0; }
 int  ps3rt_import_bind_count(void) { return g_n; }
+
+/* Optional: return nid at index for dump (0 if OOB) */
+uint32_t ps3rt_import_bind_at(int idx, uint64_t* ea_out) {
+    if (idx < 0 || idx >= g_n) return 0;
+    if (ea_out) *ea_out = g_binds[idx].ea;
+    return g_binds[idx].nid;
+}

@@ -302,6 +302,41 @@ while (!c.halted) {
             break;
         }
 
+        /* Time-based PPU visibility (not only same-PC dwell) */
+        static uint64_t s_slice_ticks = 0;
+        ++s_slice_ticks;
+        if ((s_slice_ticks % 50000ull) == 0) {
+            int in_c = pc_in_chunks(c.pc, chunks, n) ? 1 : 0;
+            static int s_thb;
+            if (s_thb < 48) {
+                ps3rt_log("[ps3] PPU tick-hb pc=0x%llx lr=0x%llx in_chunk=%d binds=%d ticks=%llu\n",
+                    (unsigned long long)c.pc, (unsigned long long)c.lr, in_c,
+                    ps3rt_import_bind_count(), (unsigned long long)s_slice_ticks);
+                ++s_thb;
+            }
+            ps3rt_progress_hw();
+            /* Outside translated island: soft-continue to last_good or first chunk */
+            if (!in_c && c.pc != 0 && c.pc < 0x10000000ull) {
+                uint64_t alt = 0;
+                if (last_good_ret && !is_banned(last_good_ret) && pc_in_chunks(last_good_ret, chunks, n))
+                    alt = last_good_ret;
+                else if (n && chunks[0].start)
+                    alt = chunks[0].start;
+                if (alt && alt != c.pc) {
+                    static int s_out;
+                    if (s_out < 24) {
+                        ps3rt_log("[ps3] PPU outside-chunk 0x%llx -> 0x%llx (force progress)\n",
+                            (unsigned long long)c.pc, (unsigned long long)alt);
+                        ++s_out;
+                    }
+                    c.pc = alt;
+                    c.gpr[3] = 0;
+                    xiv_same = 0;
+                    continue;
+                }
+            }
+        }
+
         if (c.pc == xiv_last_pc) {
             ++xiv_same;
         } else {
