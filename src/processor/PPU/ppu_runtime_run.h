@@ -347,8 +347,8 @@ while (!c.halted) {
             int in_c = pc_in_chunks(c.pc, chunks, n) ? 1 : 0;
             static int s_thb;
             if (s_thb < 48) {
-                ps3rt_log("[ps3] PPU tick-hb pc=0x%llx lr=0x%llx in_chunk=%d ticks=%llu
-",
+                ps3rt_log("[ps3] PPU tick-hb pc=0x%llx lr=0x%llx in_chunk=%d ticks=%llu\n",
+
                     (unsigned long long)c.pc, (unsigned long long)c.lr, in_c,
                     (unsigned long long)s_slice_ticks);
                 ++s_thb;
