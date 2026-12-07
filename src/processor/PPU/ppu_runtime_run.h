@@ -305,13 +305,52 @@ while (!c.halted) {
         /* Time-based PPU visibility (not only same-PC dwell) */
         static uint64_t s_slice_ticks = 0;
         ++s_slice_ticks;
+
+        /* PC histogram — top hot PCs over session (diag 3) */
+        {
+            static uint64_t hist_pc[16];
+            static uint32_t hist_n[16];
+            static uint64_t hist_ticks;
+            ++hist_ticks;
+            if ((hist_ticks % 1024ull) == 0) {
+                uint64_t pc4 = c.pc & ~(uint64_t)3;
+                int slot = -1, empty = -1, weak = 0;
+                for (int i = 0; i < 16; ++i) {
+                    if (hist_pc[i] == pc4) { slot = i; break; }
+                    if (!hist_pc[i] && empty < 0) empty = i;
+                    if (hist_n[i] < hist_n[weak]) weak = i;
+                }
+                if (slot < 0) slot = (empty >= 0) ? empty : weak;
+                hist_pc[slot] = pc4;
+                if (hist_n[slot] < 0xFFFFFFFFu) ++hist_n[slot];
+            }
+            if ((hist_ticks % 200000ull) == 0) {
+                static int s_hist_log;
+                if (s_hist_log < 20) {
+                    /* find top 3 */
+                    int a=0,b=1,cidx=2;
+                    for (int i = 0; i < 16; ++i) {
+                        if (hist_n[i] > hist_n[a]) { cidx=b; b=a; a=i; }
+                        else if (hist_n[i] > hist_n[b]) { cidx=b; b=i; }
+                        else if (hist_n[i] > hist_n[cidx]) cidx = i;
+                    }
+                    ps3rt_log("[ps3] PC hist top pc=0x%llx n=%u | 0x%llx n=%u | 0x%llx n=%u (ticks=%llu)\n",
+                        (unsigned long long)hist_pc[a], hist_n[a],
+                        (unsigned long long)hist_pc[b], hist_n[b],
+                        (unsigned long long)hist_pc[cidx], hist_n[cidx],
+                        (unsigned long long)hist_ticks);
+                    ++s_hist_log;
+                }
+            }
+        }
         if ((s_slice_ticks % 50000ull) == 0) {
             int in_c = pc_in_chunks(c.pc, chunks, n) ? 1 : 0;
             static int s_thb;
             if (s_thb < 48) {
-                ps3rt_log("[ps3] PPU tick-hb pc=0x%llx lr=0x%llx in_chunk=%d binds=%d ticks=%llu\n",
+                ps3rt_log("[ps3] PPU tick-hb pc=0x%llx lr=0x%llx in_chunk=%d ticks=%llu
+",
                     (unsigned long long)c.pc, (unsigned long long)c.lr, in_c,
-                    ps3rt_import_bind_count(), (unsigned long long)s_slice_ticks);
+                    (unsigned long long)s_slice_ticks);
                 ++s_thb;
             }
             ps3rt_progress_hw();
