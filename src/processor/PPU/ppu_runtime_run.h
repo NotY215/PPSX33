@@ -138,6 +138,9 @@ static inline GuestPcClass validate_guest_pc(uint64_t pc, const PPUChunk* chunks
         return GuestPcClass::Invalid;
     if (pc == 0x39800000ull || (pc & 0xFFFF0000ull) == 0x39800000ull)
         return GuestPcClass::ImportStub;
+    /* Synthetic / classic import-stub island only (not FNID data words). */
+    if (ps3rt_import_is_stub_ea(pc))
+        return GuestPcClass::ImportStub;
     if (pc_in_chunks(pc, chunks, n))
         return GuestPcClass::Translated;
     // guest RAM window used by runtime (coarse)
@@ -357,9 +360,23 @@ while (!c.halted) {
             /* Outside translated island: soft-continue to last_good or first chunk */
             if (!in_c && c.pc != 0 && c.pc < 0x10000000ull) {
                 uint64_t alt = 0;
-                if (last_good_ret && !is_banned(last_good_ret) && pc_in_chunks(last_good_ret, chunks, n))
+                /* Prefer synthetic import stub once so GCM HLE can run (FNID→stub path). */
+                {
+                    static int s_steer;
+                    uint32_t snid = 0;
+                    uint64_t stub = ps3rt_import_first_stub(&snid);
+                    if (stub && s_steer < 3 && snid != 0) {
+                        alt = stub;
+                        if (s_steer < 3) {
+                            ps3rt_log("[ps3] steer-import-stub pc=0x%llx -> 0x%llx nid=0x%08X/n",
+                                (unsigned long long)c.pc, (unsigned long long)stub, snid);
+                        }
+                        ++s_steer;
+                    }
+                }
+                if (!alt && last_good_ret && !is_banned(last_good_ret) && pc_in_chunks(last_good_ret, chunks, n))
                     alt = last_good_ret;
-                else if (n && chunks[0].start)
+                else if (!alt && n && chunks[0].start)
                     alt = chunks[0].start;
                 if (alt && alt != c.pc) {
                     static int s_out;
@@ -737,7 +754,9 @@ static int wild_log2 = 0;
         }
 
         {
-            bool nullish_early = (c.pc == 0x39800000ull) || ((c.pc & 0xFFFF0000ull) == 0x39800000ull);
+            bool nullish_early = (c.pc == 0x39800000ull) || ((c.pc & 0xFFFF0000ull) == 0x39800000ull)
+                || ps3rt_import_is_stub_ea(c.pc)
+                || (ps3rt_import_lookup(c.pc) != 0 && c.pc >= 0x39800000ull && c.pc < 0x39900000ull);
             if (nullish_early) {
                 uint64_t ret = c.lr;
                 if (!ret || is_banned(ret) || !pc_in_chunks(ret, chunks, n))

@@ -32,6 +32,13 @@ PS3RT_API void     ps3rt_import_clear(void);
 PS3RT_API int      ps3rt_import_bind_count(void);
 PS3RT_API uint32_t ps3rt_import_bind_at(int idx, uint64_t* ea_out);
 
+/* Synthetic import-stub island: 0x39810000 .. (used by FNID→stub install). */
+PS3RT_API int      ps3rt_import_is_stub_ea(uint64_t ea);
+/* Install a callable stub EA for NID; returns stub EA (0 on fail). */
+PS3RT_API uint64_t ps3rt_import_install_stub(uint32_t nid);
+/* First installed synthetic stub (for soft-steer diagnostics). */
+PS3RT_API uint64_t ps3rt_import_first_stub(uint32_t* nid_out);
+
 #ifdef __cplusplus
 }
 #endif

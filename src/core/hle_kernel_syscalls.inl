@@ -993,6 +993,10 @@ static int gcm_hle(PPUContext* c, uint32_t nid) {
         return 0;
     case 0x3B9BD5BD: // SysGetLastError
         return ok();
+    case 0x51C9D62B: // SetVertexProgramLoad
+    case 0xA91B3B70: // SetVertexProgram
+    case 0x4AE8D215: // SetVBlankFrequency
+        return ok();
     default: {
         static int s_unk = 0;
         if (s_unk < 120) {

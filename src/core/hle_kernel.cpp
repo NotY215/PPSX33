@@ -280,6 +280,23 @@ static void ps3rt_boot_import_scan_and_preload(void) {
         ps3rt_import_bind(off, e->nid);
         if (off >= 4) ps3rt_import_bind(off - 4, e->nid);
         if (off + 8 <= limit) ps3rt_import_bind(off + 4, e->nid);
+        /* One synthetic callable stub per unique priority NID (not per table word). */
+        if (pri) {
+            static uint32_t s_seen[256];
+            static int s_seen_n = 0;
+            int seen = 0;
+            for (int si = 0; si < s_seen_n; ++si) if (s_seen[si] == e->nid) { seen = 1; break; }
+            if (!seen && s_seen_n < 256) {
+                s_seen[s_seen_n++] = e->nid;
+                uint64_t stub = ps3rt_import_install_stub(e->nid);
+                if (stub && g_mem && stub + 8 <= g_mem_size) {
+                    g_mem[stub + 0] = 0x4E;
+                    g_mem[stub + 1] = 0x80;
+                    g_mem[stub + 2] = 0x00;
+                    g_mem[stub + 3] = 0x20;
+                }
+            }
+        }
     }
     int total = ps3rt_import_bind_count();
     int gcm=0,fs=0,aud=0,pad=0,oth=0;
@@ -307,9 +324,13 @@ static void ps3rt_boot_import_scan_and_preload(void) {
                   (unsigned long long)ea, e->nid, e->name ? e->name : "?");
         ++shown;
     }
-    /* Preload HLE surfaces for modules the title may call without LoadModule */
-    extern int prx_try_load_named(const char*);
-    /* prx_try_load_named is static in syscalls.inl — call via soft preload list */
+    /* HLE surfaces: NID table + synthetic stub island (no PRX file required) */
+    {
+        uint32_t fnid = 0;
+        uint64_t first = ps3rt_import_first_stub(&fnid);
+        ps3rt_log("[prx] import stub island base=0x39810000 first=0x%llx nid=0x%08X (callable HLE)\n",
+                  (unsigned long long)first, fnid);
+    }
     ps3rt_log("[prx] boot preload surfaces: cellGcmSys cellFs cellAudio cellPad (HLE table ready)\n");
 }
 
