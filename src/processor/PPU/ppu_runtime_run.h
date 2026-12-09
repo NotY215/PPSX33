@@ -315,7 +315,7 @@ while (!c.halted) {
             if (stub) {
                 static int s_fe;
                 if (s_fe < 4) {
-                    ps3rt_log("[ps3] force-gcm-entry pc=0x%llx -> stub=0x%llx nid=0x%08X/n",
+                    ps3rt_log("[ps3] force-gcm-entry pc=0x%llx -> stub=0x%llx nid=0x%08X\n",
                         (unsigned long long)c.pc, (unsigned long long)stub, snid);
                     ++s_fe;
                 }
@@ -374,7 +374,8 @@ while (!c.halted) {
             int in_c = pc_in_chunks(c.pc, chunks, n) ? 1 : 0;
             static int s_thb;
             if (s_thb < 48) {
-                ps3rt_log("[ps3] PPU tick-hb pc=0x%llx lr=0x%llx in_chunk=%d ticks=%llu/n",
+                ps3rt_log("[ps3] PPU tick-hb pc=0x%llx lr=0x%llx in_chunk=%d ticks=%llu
+",
                     (unsigned long long)c.pc, (unsigned long long)c.lr, in_c,
                     (unsigned long long)s_slice_ticks);
                 ++s_thb;
@@ -391,7 +392,8 @@ while (!c.halted) {
                     if (stub && s_steer < 8 && snid != 0) {
                         alt = stub;
                         if (s_steer < 8) {
-                            ps3rt_log("[ps3] steer-import-stub pc=0x%llx -> 0x%llx nid=0x%08X/n",
+                            ps3rt_log("[ps3] steer-import-stub pc=0x%llx -> 0x%llx nid=0x%08X
+",
                                 (unsigned long long)c.pc, (unsigned long long)stub, snid);
                         }
                         ++s_steer;
@@ -401,6 +403,15 @@ while (!c.halted) {
                     alt = last_good_ret;
                 else if (!alt && n && chunks[0].start)
                     alt = chunks[0].start;
+                /* Prefer real game entry island when available */
+                if ((!alt || !pc_in_chunks(alt, chunks, n)) && pc_in_chunks(0x10230ull, chunks, n)) {
+                    alt = 0x10230ull;
+                    static int s_ent;
+                    if (s_ent < 4) {
+                        ps3rt_log("[ps3] prefer-entry-pc 0x10230 (keep in-chunk)\n");
+                        ++s_ent;
+                    }
+                }
                 if (alt && alt != c.pc) {
                     static int s_out;
                     if (s_out < 24) {

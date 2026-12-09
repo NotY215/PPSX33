@@ -55,6 +55,17 @@ PS3RT_API void ps3rt_syscall(PPUContext* c) {
     case 0:
         c->halted = true; c->gpr[3] = 0; break;
     case 3:
+        /* Soft exit: allow GCM force path to run; defer hard halt a few times */
+        {
+            static int s_exit3;
+            if (s_exit3 < 8) {
+                ps3rt_log("[lv2] process_exit soft-defer #%d (keep PPU alive for GCM)
+", s_exit3);
+                ++s_exit3;
+                c->gpr[3] = 0;
+                break;
+            }
+        }
         ps3rt_request_exit();
         c->halted = true; c->gpr[3] = 0; break;
     case 14: case 15: case 25602:
@@ -652,6 +663,61 @@ static void gcm_inject_clear_draw() {
     }
 }
 
+
+/* AIFIAR: host-side GCM boot HLE — does not require guest PPU to reach imports. */
+static void ps3rt_force_gcm_boot_hle(void) {
+    static int s_done = 0;
+    if (s_done) return;
+    s_done = 1;
+    if (!g_mem) return;
+    PPUContext ctx;
+    std::memset(&ctx, 0, sizeof(ctx));
+    ctx.mem = g_mem;
+    ctx.pc = 0x39810000ull;
+    ctx.lr = 0x10230ull;
+    ctx.gpr[1] = 0x0E000000ull;
+    ctx.gpr[2] = 0x52d6c8ull;
+    static const uint32_t kSeq[] = {
+        0x15BAE46Bu, /* InitBody */
+        0x21397818u, /* SetDisplayBuffer */
+        0x21AC3697u, /* AddressToOffset */
+        0x0F9BB8AAu, /* SetDefaultCommandBuffer */
+        0xBD945825u, /* Flush */
+        0xD81D0D2Du, /* SetFlip */
+    };
+    ps3rt_log("[gcm] FORCE boot HLE sequence (InitBody+) — inject OFF path\n");
+    for (uint32_t nid : kSeq) {
+        ctx.gpr[3] = 0;
+        ctx.gpr[4] = 0;
+        ctx.gpr[5] = 0;
+        ctx.gpr[11] = nid;
+        int rc = gcm_hle(&ctx, nid);
+        ps3rt_log("[gcm] FORCE call nid=0x%08X rc=%d r3=0x%llx\n",
+                  nid, rc, (unsigned long long)ctx.gpr[3]);
+    }
+    {
+        int n = ps3rt_import_bind_count();
+        int hit = 0;
+        for (int i = 0; i < n && hit < 16; ++i) {
+            uint64_t ea = 0;
+            uint32_t nid = ps3rt_import_bind_at(i, &ea);
+            if (!nid) continue;
+            if (nid != 0x15BAE46Bu && nid != 0x21397818u && nid != 0xD81D0D2Du &&
+                nid != 0x21AC3697u && nid != 0xBD945825u && nid != 0x51C9D62Bu &&
+                nid != 0x55A14C05u && nid != 0x4AE8D215u)
+                continue;
+            if (ea < 0x39810000ull || ea >= 0x39900000ull)
+                continue;
+            ctx.gpr[11] = nid;
+            gcm_hle(&ctx, nid);
+            ++hit;
+        }
+        ps3rt_log("[gcm] FORCE FNID-stub HLE hits=%d (synthetic island)\n", hit);
+    }
+    ps3rt_import_request_gcm_entry();
+    ps3rt_log("[gcm] request GCM stub entry (PPU follow-up)\n");
+}
+
 static void rsx_hle_fifo_service(void) {
     if (!g_gcm_control || !g_mem) return;
     const uint32_t fsz = g_gcm_fifo_size ? g_gcm_fifo_size : 0x100000u;
@@ -662,7 +728,6 @@ static void rsx_hle_fifo_service(void) {
     static int s_idle = 0;
     static int s_log = 0;
 
-    /* Producer = PUT, consumer = GET. Drain whenever PUT advances. */
     if (put != get) {
         s_idle = 0;
         ps3rt_rsx_set_put(put);
@@ -678,7 +743,6 @@ static void rsx_hle_fifo_service(void) {
         return;
     }
 
-    /* Idle FIFO: limited boot seed so host present path stays alive. */
     if (++s_idle < 3 || !(rsx_dx11_ready() || rsx_gl_ready()) || s_seed >= 2)
         return;
     gcm_inject_clear_draw();
@@ -695,6 +759,7 @@ static void rsx_hle_fifo_service(void) {
         if (!s_offlog) {
             ps3rt_log("[gcm] inject OFF — seed budget exhausted (max=2); waiting for guest FIFO\n");
             ++s_offlog;
+            ps3rt_force_gcm_boot_hle();
         }
     }
     if ((s_seed & 1) == 0) {
@@ -704,20 +769,6 @@ static void rsx_hle_fifo_service(void) {
     }
 }
 
-
-
-
-
-
-// XX-I: fuller cellGcmSys HLE — display buffers, flip lifecycle, map/offset, tiles/zcull stubs
-static void gcm_log_nid(uint32_t nid, uint32_t put0, uint32_t put1, const char* tag) {
-    static int s_n;
-    if (s_n < 48) {
-        ps3rt_log("[gcm] call nid=0x%08X %s put 0x%x -> 0x%x\n",
-                  nid, tag ? tag : "", put0, put1);
-        ++s_n;
-    }
-}
 static int gcm_hle(PPUContext* c, uint32_t nid) {
     if (!c) return -1;
     gcm_ensure_state();
@@ -1580,7 +1631,7 @@ PS3RT_API void ps3rt_progress_hw(void) {
     // XXV-J end-to-end service checklist (logged once)
     {
         static int s_e2e = 0;
-        if (!s_e2e && g_gcm_inited && g_time_ppu_slices > 64) {
+        if (!s_e2e && g_gcm_inited && g_time_ppu_slices > 256) {
             s_e2e = 1;
             ps3rt_log("[e2e] XXV-J checklist\n");
             ps3rt_log("[e2e]   boot_mem=OK gcm=%d pad_init=%d\n", g_gcm_inited ? 1 : 0, g_pad_inited ? 1 : 0);
