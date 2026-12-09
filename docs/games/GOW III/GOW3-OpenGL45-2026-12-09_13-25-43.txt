@@ -1,8 +1,8 @@
 PPSX33 run log
 mode=launch_in_game_folder
 api=OpenGL45
-file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-09_12-28-05.txt
-[ps3rt] log file (in_game_folder): E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-09_12-28-05.txt
+file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-09_13-25-43.txt
+[ps3rt] log file (in_game_folder): E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-09_13-25-43.txt
 [stage] BOOT start
 [ps3rt] map seg0 VA=0x10000 filesz=0x4e76e0 memsz=0x4e76e0
 [ps3rt] map seg1 VA=0x500000 filesz=0x430c0 memsz=0x18f8a0
@@ -142,7 +142,7 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-09_12-28-
 [asset]   kind=json count=490
 [asset]   kind=wad count=808
 [asset]   kind=ts count=788
-[asset]   kind=lighting count=1078088415
+[asset]   kind=lighting count=-1314526277
 [psarc] multi-stream warm archives=32 entries=9230 [boot-all]
 [audio] stream name=/SOUNDS/STREAMS/14B02BK.XVAG n=262144 from E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\ENGLISH.PSARC [boot-all]
 [audio] XVAG/VAG parse rate=48000 ch=2 data_off=0x40 size=262080
@@ -231,9 +231,7 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-09_12-28-
 [stage] GCM ready end
 [stage] RUNNING
 [ps3] Phase M touch-progress n=8192 (capped; PPU must leave stub islands)
-[pad] poll#2 btn=0x0000 sticks=0,0,0,0 L2=0 R2=0
 [ps3] Phase M touch-progress n=16384 (capped; PPU must leave stub islands)
-[pad] poll#3 btn=0x0000 sticks=0,0,0,0 L2=0 R2=0
 [ps3] Phase M touch-progress n=24576 (capped; PPU must leave stub islands)
 [rsx] OpenGL guest present frame=2 720x560 pitch=2880
 [rsx] OpenGL guest present frame=3 720x560 pitch=2880
@@ -260,7 +258,6 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-09_12-28-
 [rsx] OpenGL guest present frame=8 720x560 pitch=2880
 [gcm] inject CMDSTREAM color=0x8130000 va0=0x8930000 draw3
 [rsx] FIFO seed #1 put=0x68
-[pad] poll#4 btn=0x0000 sticks=0,0,0,0 L2=0 R2=0
 [ps3] Phase M touch-progress n=32768 (capped; PPU must leave stub islands)
 [rsx] NV4097 inject-draw mode=4 draw_count=3 arg=0x2000000 va0=0x8930000 va1=0x0 tex=0x0 color=0x8130000 pitch=2880 real_draws=0
 [rsx] sw-draw with tex=0 (using host-seed 2048x2048) color=0x8130000
@@ -276,48 +273,69 @@ file=E:\GAMES_PS3\God of War III\PS3_GAME\USRDIR\GOW3-OpenGL45-2026-12-09_12-28-
 [gcm] inject CMDSTREAM color=0x8130000 va0=0x8930000 draw3
 [rsx] FIFO seed #2 put=0xd0
 [gcm] inject OFF — seed budget exhausted (max=2); waiting for guest FIFO
-[rsx] flip #1 guest=15 diag=14 draws=10 methods=52 packets=26 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] guest-PUT put=0xd0 get=0x0 ref=0xd0
+[gcm] FORCE boot HLE sequence (InitBody+) — inject OFF path
+[gcm] call nid=0x15BAE46B InitBody put 0xd0 -> 0xd0
+[gcm] FORCE call nid=0x15BAE46B rc=0 r3=0x0
+[gcm] XX-I SetDisplayBuffer id=0 0x0 pitch=0 off=0x0
+[gcm] FORCE call nid=0x21397818 rc=0 r3=0x0
+[gcm] FORCE call nid=0x21AC3697 rc=0 r3=0x0
+[gcm] call nid=0x0F9BB8AA SetDefaultCommandBuffer put 0xd0 -> 0xd0
+[gcm] FORCE call nid=0x0F9BB8AA rc=0 r3=0x0
+[gcm] call nid=0xBD945825 Flush put 0xd0 -> 0xd0
+[gcm] FORCE call nid=0xBD945825 rc=0 r3=0x0
+[rsx] flip #1 guest=17 diag=14 draws=10 methods=54 packets=27 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[gcm] call nid=0xD81D0D2D put-advanced put 0xd0 -> 0xd8
+[gcm] FORCE call nid=0xD81D0D2D rc=0 r3=0x0
+[gcm] call nid=0x15BAE46B InitBody put 0xd8 -> 0xd8
+[gcm] call nid=0x15BAE46B InitBody put 0xd8 -> 0xd8
+[gcm] XX-I SetDisplayBuffer id=0 0x0 pitch=0 off=0x0
+[gcm] FORCE FNID-stub HLE hits=6 (synthetic island)
+[gcm] request GCM stub entry (PPU follow-up)
+[rsx] flip #2 guest=20 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] FIFO drain put=0xd8 get=0xd0 -> 0xd8
+[rsx] guest-PUT put=0xd8 get=0x0 ref=0xd8
 [gcm] boot FIFO assist ON (PS3RT_INJECT_SEED=0 to disable)
-[rsx] flip #2 guest=16 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #3 guest=17 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #4 guest=18 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #5 guest=18 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #6 guest=19 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #7 guest=20 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #8 guest=20 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #9 guest=20 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
+[rsx] flip #3 guest=21 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #4 guest=22 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #5 guest=23 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #6 guest=23 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #7 guest=23 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #8 guest=24 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #9 guest=24 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #10 guest=25 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #11 guest=26 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #12 guest=27 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #13 guest=28 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #14 guest=29 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #15 guest=30 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #16 guest=31 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] OpenGL guest present frame=33 720x560 pitch=2880
+[rsx] flip #17 guest=32 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #18 guest=32 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #19 guest=33 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #20 guest=34 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #21 guest=35 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #22 guest=35 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #23 guest=36 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #24 guest=37 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #25 guest=38 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #26 guest=39 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #27 guest=40 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #28 guest=41 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #29 guest=42 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #30 guest=43 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #31 guest=44 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
+[rsx] flip #32 guest=45 diag=14 draws=10 methods=0 packets=0 known=27 unk=0 put=0xd8 get=0xd8 color=0x8130000 720x576
 [e2e] XXV-J checklist
 [e2e]   boot_mem=OK gcm=1 pad_init=0
-[e2e]   flips=7 ppu_slices=65 spu_ticks=49
+[e2e]   flips=31 ppu_slices=257 spu_ticks=193
 [e2e]   fs/audio/save/pad services installed (I)
 [e2e]   remaining: guest RSX geometry (K), wild-pc stability (L)
-[rsx] flip #10 guest=21 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #11 guest=22 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #12 guest=22 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #13 guest=22 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #14 guest=22 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #15 guest=23 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #16 guest=24 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #17 guest=25 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #18 guest=26 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #19 guest=27 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #20 guest=27 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #21 guest=28 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #22 guest=29 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #23 guest=29 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #24 guest=30 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #25 guest=31 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] OpenGL guest present frame=33 720x560 pitch=2880
-[rsx] flip #26 guest=32 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #27 guest=33 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #28 guest=34 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #29 guest=34 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #30 guest=34 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #31 guest=34 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
-[rsx] flip #32 guest=35 diag=14 draws=10 methods=0 packets=0 known=26 unk=0 put=0xd0 get=0xd0 color=0x8130000 720x560
 [rsx] OpenGL guest present frame=65 720x560 pitch=2880
 [rsx] OpenGL guest present frame=97 720x560 pitch=2880
+[time] XXIII-K ppu=1024 spu=768 rsx_flips=127 phase=0
+[stage] EXIT requested
+[ps3rt] exit requested
 [stage] EXIT requested
 [ps3rt] exit requested
 [stage] EXIT requested
