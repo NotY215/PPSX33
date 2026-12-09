@@ -517,6 +517,102 @@ static void gcm_fifo_emit_method(uint32_t method, uint32_t count, const uint32_t
     ps3rt_rsx_set_put(put);
 }
 
+/* Decode FIFO words [from_put, to_put) and log NV40/GCM method packets. */
+static void gcm_fifo_decode_range(uint32_t from_off, uint32_t to_off) {
+    if (!g_mem || !g_gcm_fifo || !g_gcm_fifo_size) return;
+    uint32_t fsz = g_gcm_fifo_size;
+    from_off %= fsz;
+    to_off %= fsz;
+    if (from_off == to_off) {
+        ps3rt_log("[gcm] FIFO decode empty from=to=0x%x\n", from_off);
+        return;
+    }
+    uint32_t off = from_off;
+    int pkts = 0;
+    while (off != to_off && pkts < 64) {
+        uint64_t a = g_gcm_fifo + off;
+        if (a + 4 > g_mem_size) break;
+        uint32_t hdr = ((uint32_t)g_mem[a] << 24) | ((uint32_t)g_mem[a+1] << 16) |
+                       ((uint32_t)g_mem[a+2] << 8) | (uint32_t)g_mem[a+3];
+        uint32_t count = (hdr >> 18) & 0x7FFu;
+        uint32_t method = hdr & 0x1FFFFu;
+        off = (off + 4) % fsz;
+        if (count == 0) count = 1; /* defensive */
+        if (count > 16) count = 16;
+        uint32_t args[16];
+        for (uint32_t i = 0; i < count; ++i) {
+            uint64_t aa = g_gcm_fifo + off;
+            if (aa + 4 > g_mem_size) { args[i] = 0; break; }
+            args[i] = ((uint32_t)g_mem[aa] << 24) | ((uint32_t)g_mem[aa+1] << 16) |
+                      ((uint32_t)g_mem[aa+2] << 8) | (uint32_t)g_mem[aa+3];
+            off = (off + 4) % fsz;
+            if (off == to_off && i + 1 < count) break;
+        }
+        if (pkts < 24) {
+            ps3rt_log("[gcm] FIFO decode pkt[%d] method=0x%x count=%u arg0=0x%x (off->0x%x)\n",
+                      pkts, method, count, args[0], off);
+        }
+        ++pkts;
+        if (off == to_off) break;
+        /* safety: if header looked invalid, stop */
+        if (method == 0 && count > 8) break;
+    }
+    ps3rt_log("[gcm] FIFO decode done from=0x%x to=0x%x packets=%d\n", from_off, to_off, pkts);
+}
+
+/* After FORCE: emit a real method stream past current PUT so RSX is not inject-only. */
+static void gcm_fifo_post_force_grow(void) {
+    static int s_once = 0;
+    if (s_once) return;
+    s_once = 1;
+    if (!g_gcm_control || !g_gcm_fifo || !g_mem) return;
+    uint32_t fsz = g_gcm_fifo_size ? g_gcm_fifo_size : 0x100000u;
+    uint32_t put0 = gcm_rd_ctrl_u32(g_gcm_control + 0) % fsz;
+    uint32_t get0 = gcm_rd_ctrl_u32(g_gcm_control + 4) % fsz;
+    /* Decode last delta if we know seed ended at 0xd0 and flip advanced to 0xd8 */
+    if (put0 >= 0xd8u) {
+        gcm_fifo_decode_range(0xd0u, 0xd8u);
+    } else {
+        gcm_fifo_decode_range(get0, put0);
+    }
+    uint64_t local = g_gcm_local_addr ? g_gcm_local_addr : 0x84f0000ull;
+    uint32_t color_off = (uint32_t)(local & 0xFFFFFFFFu);
+    uint32_t pitch = 720u * 4u;
+    uint32_t wh = (720u << 16) | 576u;
+    uint32_t vb_off = color_off + 0x800000u;
+    /* Surface + clear + VA + begin/end draw (NV4097-style offsets used by inject path) */
+    { uint32_t _a = (color_off); gcm_fifo_emit_method(0x0200, 1, &_a); }          /* COLOR_OFFSET */
+    { uint32_t _a = (pitch); gcm_fifo_emit_method(0x0204, 1, &_a); }              /* COLOR_PITCH */
+    { uint32_t _a = (wh); gcm_fifo_emit_method(0x020C, 1, &_a); }                 /* COLOR format/size window */
+    { uint32_t _a = (0x183060u); gcm_fifo_emit_method(0x1D8C, 1, &_a); }          /* CLEAR_COLOR (teal-ish) */
+    { uint32_t _a = (0x183060u); gcm_fifo_emit_method(0x1D8C, 1, &_a); }
+    { uint32_t _a = (vb_off); gcm_fifo_emit_method(0x1680, 1, &_a); }             /* VA[0] offset */
+    { uint32_t _a = (0x00270027u); gcm_fifo_emit_method(0x1740, 1, &_a); }        /* VA fmt float3 */
+    { uint32_t _a = (0u); gcm_fifo_emit_method(0x1808, 1, &_a); }                 /* begin? / topology soft */
+    {
+        uint32_t draw_arg = 0x2000000u; /* mode + count style used by inject */
+        { uint32_t _a = (draw_arg); gcm_fifo_emit_method(0x1814, 1, &_a); }       /* DRAW_ARRAYS-ish */
+    }
+    { uint32_t _a = (0u); gcm_fifo_emit_method(0x1808, 1, &_a); }
+    /* NOP pad + label ref */
+    { uint32_t _a = (0u); gcm_fifo_emit_method(0x0100, 1, &_a); }
+    uint32_t put1 = gcm_rd_ctrl_u32(g_gcm_control + 0) % fsz;
+    ps3rt_log("[gcm] post-FORCE grow put 0x%x -> 0x%x (methods emitted)\n", put0, put1);
+    gcm_fifo_decode_range(put0, put1);
+    /* Drain without collapsing to inject: process stream */
+    if (g_mem) {
+        ps3rt_rsx_set_put(put1);
+        ps3rt_rsx_flush(g_mem);
+        uint32_t ng = ps3rt_rsx_get_get() % fsz;
+        wr_be32_guest(g_gcm_control + 4, ng);
+        ps3rt_log("[gcm] post-FORCE drain put=0x%x get=0x%x\n", put1, ng);
+    }
+    /* Present once with updated surface */
+    ps3rt_rsx_set_color_surface(color_off, 720, 576);
+    ps3rt_rsx_flip(0);
+}
+
+
 static int gcm_hle(PPUContext* c, uint32_t nid);
 
 static void gcm_ensure_state() {
@@ -715,6 +811,7 @@ static void ps3rt_force_gcm_boot_hle(void) {
     }
     ps3rt_import_request_gcm_entry();
     ps3rt_log("[gcm] request GCM stub entry (PPU follow-up)\n");
+    gcm_fifo_post_force_grow();
 }
 
 static void rsx_hle_fifo_service(void) {
