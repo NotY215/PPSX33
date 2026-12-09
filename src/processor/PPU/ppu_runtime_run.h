@@ -374,8 +374,7 @@ while (!c.halted) {
             int in_c = pc_in_chunks(c.pc, chunks, n) ? 1 : 0;
             static int s_thb;
             if (s_thb < 48) {
-                ps3rt_log("[ps3] PPU tick-hb pc=0x%llx lr=0x%llx in_chunk=%d ticks=%llu
-",
+                ps3rt_log("[ps3] PPU tick-hb pc=0x%llx lr=0x%llx in_chunk=%d ticks=%llu\n",
                     (unsigned long long)c.pc, (unsigned long long)c.lr, in_c,
                     (unsigned long long)s_slice_ticks);
                 ++s_thb;
@@ -392,8 +391,7 @@ while (!c.halted) {
                     if (stub && s_steer < 8 && snid != 0) {
                         alt = stub;
                         if (s_steer < 8) {
-                            ps3rt_log("[ps3] steer-import-stub pc=0x%llx -> 0x%llx nid=0x%08X
-",
+                            ps3rt_log("[ps3] steer-import-stub pc=0x%llx -> 0x%llx nid=0x%08X\n",
                                 (unsigned long long)c.pc, (unsigned long long)stub, snid);
                         }
                         ++s_steer;

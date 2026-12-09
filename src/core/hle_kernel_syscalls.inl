@@ -59,8 +59,7 @@ PS3RT_API void ps3rt_syscall(PPUContext* c) {
         {
             static int s_exit3;
             if (s_exit3 < 8) {
-                ps3rt_log("[lv2] process_exit soft-defer #%d (keep PPU alive for GCM)
-", s_exit3);
+                ps3rt_log("[lv2] process_exit soft-defer #%d (keep PPU alive for GCM)\n", s_exit3);
                 ++s_exit3;
                 c->gpr[3] = 0;
                 break;
@@ -766,6 +765,15 @@ static void rsx_hle_fifo_service(void) {
         ps3rt_rsx_flip(0);
         if (g_gcm_labels && g_gcm_labels + 4 <= g_mem_size)
             wr_be32_guest(g_gcm_labels, (uint32_t)s_seed);
+    }
+}
+
+static void gcm_log_nid(uint32_t nid, uint32_t put0, uint32_t put1, const char* tag) {
+    static int s_n;
+    if (s_n < 48) {
+        ps3rt_log("[gcm] call nid=0x%08X %s put 0x%x -> 0x%x\n",
+                  nid, tag ? tag : "", put0, put1);
+        ++s_n;
     }
 }
 
