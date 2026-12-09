@@ -11,6 +11,26 @@ static int g_n;
 static uint32_t g_stub_count;
 static uint64_t g_first_stub_ea;
 static uint32_t g_first_stub_nid;
+static uint64_t g_first_gcm_stub_ea;
+static uint32_t g_first_gcm_stub_nid;
+static int g_force_gcm_entry; /* set after inject OFF */
+
+/* Known high-value GCM NIDs (prefer as first_stub / force entry). */
+static int nid_is_gcm_priority(uint32_t nid) {
+    switch (nid) {
+    case 0x15BAE46Bu: /* InitBody */
+    case 0x21397818u: /* SetDisplayBuffer */
+    case 0xD81D0D2Du: /* SetFlip */
+    case 0x21AC3697u: /* AddressToOffset */
+    case 0x55A14C05u: /* GetControlRegister */
+    case 0x0F9BB8AAu: /* SetDefaultCommandBuffer */
+    case 0xBD945825u: /* Flush */
+    case 0x51C9D62Bu: /* SetVertexProgramLoad */
+        return 1;
+    default:
+        return 0;
+    }
+}
 
 PS3RT_API void ps3rt_import_bind(uint64_t ea, uint32_t nid) {
     int i;
@@ -43,6 +63,9 @@ PS3RT_API void ps3rt_import_clear(void) {
     g_stub_count = 0;
     g_first_stub_ea = 0;
     g_first_stub_nid = 0;
+    g_first_gcm_stub_ea = 0;
+    g_first_gcm_stub_nid = 0;
+    g_force_gcm_entry = 0;
 }
 
 PS3RT_API int ps3rt_import_bind_count(void) { return g_n; }
@@ -55,17 +78,10 @@ PS3RT_API uint32_t ps3rt_import_bind_at(int idx, uint64_t* ea_out) {
 
 PS3RT_API int ps3rt_import_is_stub_ea(uint64_t ea) {
     if (!ea) return 0;
-    /* Classic HLE island + synthetic FNID island */
     if (ea == 0x39800000ull || (ea & 0xFFFF0000ull) == 0x39800000ull)
         return 1;
     if (ea >= STUB_ISLAND_BASE && ea < STUB_ISLAND_BASE + (uint64_t)STUB_ISLAND_MAX * STUB_ISLAND_STRIDE)
         return 1;
-    /* Bound EA that is not pure data-only: any lookup hit in island-ish range */
-    if (ps3rt_import_lookup(ea) != 0) {
-        if (ea >= 0x39800000ull && ea < 0x39900000ull) return 1;
-        /* Bound synthetic only — data FNID addresses stay non-stub */
-        if (ea >= STUB_ISLAND_BASE && ea < 0x39900000ull) return 1;
-    }
     return 0;
 }
 
@@ -79,10 +95,31 @@ PS3RT_API uint64_t ps3rt_import_install_stub(uint32_t nid) {
         g_first_stub_ea = stub;
         g_first_stub_nid = nid;
     }
+    if (nid_is_gcm_priority(nid) && !g_first_gcm_stub_ea) {
+        g_first_gcm_stub_ea = stub;
+        g_first_gcm_stub_nid = nid;
+        /* Promote GCM to global first_stub so steer always hits GCM */
+        g_first_stub_ea = stub;
+        g_first_stub_nid = nid;
+    }
     return stub;
 }
 
 PS3RT_API uint64_t ps3rt_import_first_stub(uint32_t* nid_out) {
+    if (g_first_gcm_stub_ea) {
+        if (nid_out) *nid_out = g_first_gcm_stub_nid;
+        return g_first_gcm_stub_ea;
+    }
     if (nid_out) *nid_out = g_first_stub_nid;
     return g_first_stub_ea;
+}
+
+PS3RT_API void ps3rt_import_request_gcm_entry(void) {
+    g_force_gcm_entry = 1;
+}
+
+PS3RT_API int ps3rt_import_consume_gcm_entry(void) {
+    if (!g_force_gcm_entry) return 0;
+    g_force_gcm_entry = 0;
+    return 1;
 }

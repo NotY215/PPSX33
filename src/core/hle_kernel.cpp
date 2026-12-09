@@ -258,6 +258,15 @@ static int load_guest_image(const char* path) {
 
 static void ps3rt_boot_import_scan_and_preload(void) {
     if (!g_mem || !g_mem_size) return;
+    /* Prefer GCM InitBody as first callable stub (not Pad). */
+    {
+        uint64_t stub = ps3rt_import_install_stub(0x15BAE46Bu); /* cellGcmInitBody */
+        if (stub && g_mem && stub + 4 <= g_mem_size) {
+            g_mem[stub+0]=0x4E; g_mem[stub+1]=0x80; g_mem[stub+2]=0x00; g_mem[stub+3]=0x20;
+        }
+        ps3rt_log("[prx] prefer GCM InitBody stub ea=0x%llx
+", (unsigned long long)stub);
+    }
     int before = ps3rt_import_bind_count();
     uint64_t limit = g_mem_size;
     if (limit > 0x04000000ull) limit = 0x04000000ull;

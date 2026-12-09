@@ -100,6 +100,8 @@ PS3RT_API int  ps3rt_prx_import_stub(PPUContext* c, uint64_t pc);
 extern "C" int      ps3rt_import_is_stub_ea(uint64_t ea);
 extern "C" uint32_t ps3rt_import_lookup(uint64_t ea);
 extern "C" uint64_t ps3rt_import_first_stub(uint32_t* nid_out);
+extern "C" int      ps3rt_import_consume_gcm_entry(void);
+extern "C" int      ps3rt_prx_import_stub(PPUContext* c, uint64_t pc);
 PS3RT_API void ps3rt_pad_set(uint16_t buttons, int16_t lx, int16_t ly, int16_t rx, int16_t ry);
 PS3RT_API void ps3rt_unimplemented(PPUContext* c, uint32_t opcode, uint64_t pc);
 PS3RT_API void ps3rt_xo31_dispatch(PPUContext* c, unsigned xo, unsigned rt, unsigned ra, unsigned rb);

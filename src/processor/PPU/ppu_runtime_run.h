@@ -308,6 +308,30 @@ while (!c.halted) {
         /* Time-based PPU visibility (not only same-PC dwell) */
         static uint64_t s_slice_ticks = 0;
         ++s_slice_ticks;
+        /* After inject OFF: force one entry into GCM synthetic stub + HLE */
+        if ((s_slice_ticks & 0xFFull) == 0 && ps3rt_import_consume_gcm_entry()) {
+            uint32_t snid = 0;
+            uint64_t stub = ps3rt_import_first_stub(&snid);
+            if (stub) {
+                static int s_fe;
+                if (s_fe < 4) {
+                    ps3rt_log("[ps3] force-gcm-entry pc=0x%llx -> stub=0x%llx nid=0x%08X
+",
+                        (unsigned long long)c.pc, (unsigned long long)stub, snid);
+                    ++s_fe;
+                }
+                c.pc = stub;
+                c.gpr[11] = snid;
+                ps3rt_prx_import_stub(&c, stub);
+                if (c.lr && pc_in_chunks(c.lr, chunks, n))
+                    c.pc = c.lr;
+                else if (last_good_ret && pc_in_chunks(last_good_ret, chunks, n))
+                    c.pc = last_good_ret;
+                else if (n && chunks[0].start)
+                    c.pc = chunks[0].start;
+                continue;
+            }
+        }
 
         /* PC histogram — top hot PCs over session (diag 3) */
         {
@@ -347,11 +371,12 @@ while (!c.halted) {
                 }
             }
         }
-        if ((s_slice_ticks % 50000ull) == 0) {
+        if ((s_slice_ticks % 5000ull) == 0) {
             int in_c = pc_in_chunks(c.pc, chunks, n) ? 1 : 0;
             static int s_thb;
             if (s_thb < 48) {
-                ps3rt_log("[ps3] PPU tick-hb pc=0x%llx lr=0x%llx in_chunk=%d ticks=%llu\n",
+                ps3rt_log("[ps3] PPU tick-hb pc=0x%llx lr=0x%llx in_chunk=%d ticks=%llu
+",
                     (unsigned long long)c.pc, (unsigned long long)c.lr, in_c,
                     (unsigned long long)s_slice_ticks);
                 ++s_thb;
@@ -365,10 +390,11 @@ while (!c.halted) {
                     static int s_steer;
                     uint32_t snid = 0;
                     uint64_t stub = ps3rt_import_first_stub(&snid);
-                    if (stub && s_steer < 3 && snid != 0) {
+                    if (stub && s_steer < 8 && snid != 0) {
                         alt = stub;
-                        if (s_steer < 3) {
-                            ps3rt_log("[ps3] steer-import-stub pc=0x%llx -> 0x%llx nid=0x%08X/n",
+                        if (s_steer < 8) {
+                            ps3rt_log("[ps3] steer-import-stub pc=0x%llx -> 0x%llx nid=0x%08X
+",
                                 (unsigned long long)c.pc, (unsigned long long)stub, snid);
                         }
                         ++s_steer;
