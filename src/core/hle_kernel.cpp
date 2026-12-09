@@ -264,8 +264,8 @@ static void ps3rt_boot_import_scan_and_preload(void) {
         if (stub && g_mem && stub + 4 <= g_mem_size) {
             g_mem[stub+0]=0x4E; g_mem[stub+1]=0x80; g_mem[stub+2]=0x00; g_mem[stub+3]=0x20;
         }
-        ps3rt_log("[prx] prefer GCM InitBody stub ea=0x%llx
-", (unsigned long long)stub);
+        ps3rt_log("[prx] prefer GCM InitBody stub ea=0x%llx/n",
+            (unsigned long long)stub);
     }
     int before = ps3rt_import_bind_count();
     uint64_t limit = g_mem_size;
