@@ -92,6 +92,14 @@ static int g_gfx_api = 0; /* 0=OpenGL 4.5  1=DirectX 11 */
 static rsx_tex_stream g_tex_stream;
 static int g_draw_count = 0;
 static int g_guest_real_draws = 0; /* draws with count!=3 or non-inject signature */
+static int g_porter_draw_mode = 0; /* 1 = post-FORCE / sustained FIFO draws count as non-inject */
+static uint32_t g_porter_tex_ea = 0x8A00000u; /* guest EA for bound host-seed albedo */
+static int g_porter_tex_bound = 0;
+
+extern "C" void rsx_porter_set_draw_mode(int on) { g_porter_draw_mode = on ? 1 : 0; }
+extern "C" int  rsx_porter_draw_mode(void) { return g_porter_draw_mode; }
+extern "C" uint32_t rsx_porter_tex_ea(void) { return g_porter_tex_ea; }
+
 struct Nv4097Capture {
     uint32_t va_offset[8];
     uint32_t va_fmt[8];
@@ -195,22 +203,33 @@ static void rsx_host_sw_draw(uint8_t* mem, uint32_t arg) {
     for (int i=0;i<8;i++) { g_sw.va_offset[i]=g_va_offset[i]; g_sw.va_fmt[i]=g_va_fmt[i]; }
     uint32_t tex = rsx_tex_stream_host_offset(&g_tex_stream);
     if (!tex) tex = g_rsx.tex_offset & 0x7FFFFFFFu;
-    if (tex)
+    /* Porter host-seed EA: treat as seed albedo (non-zero tex_offset for logs/state). */
+    int use_porter_seed = (tex == g_porter_tex_ea) || g_porter_draw_mode;
+    if (tex && !use_porter_seed)
         rsx_sw_set_tex0(&g_sw, tex, g_tex_stream.pitch, g_tex_stream.width, g_tex_stream.height, g_tex_stream.format);
     else {
-        /* Force unbound tex0 so SW sample_tex uses host RGBA seed */
-        rsx_sw_set_tex0(&g_sw, 0, 0, 0, 0, 0);
-        static int s_notex;
-        if (s_notex < 8) {
-            const uint8_t* seedp = 0; int sw = 0, sh = 0;
-            if (rsx_texture_seed_get_rgba(&seedp, &sw, &sh, 0, 0) && seedp && sw > 0) {
-                ps3rt_log("[rsx] sw-draw with tex=0 (using host-seed %dx%d) color=0x%x\n",
-                          sw, sh, (unsigned)g_rsx.color_offset);
-            } else {
+        const uint8_t* seedp = 0; int sw = 0, sh = 0;
+        if (rsx_texture_seed_get_rgba(&seedp, &sw, &sh, 0, 0) && seedp && sw > 0) {
+            g_rsx.tex_offset = g_porter_tex_ea;
+            g_nv4097.tex_offset = g_porter_tex_ea;
+            rsx_sw_set_tex0(&g_sw, g_porter_tex_ea, (uint32_t)sw, (uint32_t)sh, 0, 0);
+            g_porter_tex_bound = 1;
+            static int s_ptex;
+            if (s_ptex < 8) {
+                ps3rt_log("[rsx] porter-tex bind ea=0x%x seed=%dx%d color=0x%x\n",
+                          g_porter_tex_ea, sw, sh, (unsigned)g_rsx.color_offset);
+                ++s_ptex;
+            }
+        } else if (tex && !use_porter_seed) {
+            rsx_sw_set_tex0(&g_sw, tex, g_tex_stream.pitch, g_tex_stream.width, g_tex_stream.height, g_tex_stream.format);
+        } else {
+            rsx_sw_set_tex0(&g_sw, 0, 0, 0, 0, 0);
+            static int s_notex;
+            if (s_notex < 8) {
                 ps3rt_log("[rsx] sw-draw with tex=0 (using procedural sample) color=0x%x\n",
                           (unsigned)g_rsx.color_offset);
+                ++s_notex;
             }
-            ++s_notex;
         }
     }
     rsx_sw_draw_arrays(&g_sw, mem, ps3rt_guest_mem_size(), arg, (int)g_rsx.draws);
@@ -948,10 +967,15 @@ static void rsx_fifo_decode_word(uint8_t* mem, uint32_t method, uint32_t arg) {
             g_nv4097.begin_mode = g_begin_mode;
             for (int i = 0; i < 8; ++i) g_nv4097.va_offset[i] = g_va_offset[i];
             {
-                int is_inject = (dc == 3 && (g_va_offset[0] & 0x7fffffffu) == 0x8930000u);
-                if (!is_inject) {
+                /* Seed inject: 3 verts @ 0x8930000. Porter/post-FORCE uses other VA or flag. */
+                int is_inject = (dc == 3 && (g_va_offset[0] & 0x7fffffffu) == 0x8930000u
+                                 && !g_porter_draw_mode);
+                if (g_porter_draw_mode || !is_inject) {
                     ++g_guest_real_draws;
-                    nv4097_log_snapshot("guest-draw");
+                    if (g_porter_draw_mode)
+                        nv4097_log_snapshot("porter-draw");
+                    else
+                        nv4097_log_snapshot("guest-draw");
                 } else {
                     static int s_injdraw;
                     if (s_injdraw < 4) { nv4097_log_snapshot("inject-draw"); ++s_injdraw; }

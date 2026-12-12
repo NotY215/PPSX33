@@ -66,8 +66,8 @@ static void sample_tex(const rsx_sw_tex* t, const uint8_t* mem, size_t msz,
     if (u < 0.f) u += 1.f;
     if (v < 0.f) v += 1.f;
 
-    /* Porter host seed: real WAD-derived RGBA when guest tex_offset is 0 */
-    if (!t->offset) {
+    /* Porter host seed: WAD RGBA when unbound OR synthetic porter EA 0x8A00000 */
+    if (!t->offset || t->offset == 0x8A00000u) {
         const uint8_t* rgba = 0;
         int sw = 0, sh = 0;
         if (rsx_texture_seed_get_rgba(&rgba, &sw, &sh, 0, 0) && rgba && sw > 0 && sh > 0) {

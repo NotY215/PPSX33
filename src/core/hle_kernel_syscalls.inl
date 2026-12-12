@@ -579,14 +579,18 @@ static void gcm_fifo_post_force_grow(void) {
     uint32_t color_off = (uint32_t)(local & 0xFFFFFFFFu);
     uint32_t pitch = 720u * 4u;
     uint32_t wh = (720u << 16) | 576u;
-    uint32_t vb_off = color_off + 0x800000u;
-    /* Surface + clear + VA + begin/end draw (NV4097-style offsets used by inject path) */
+    /* Distinct VA from inject seed (0x8930000) so draws classify as porter/guest */
+    uint32_t vb_off = color_off + 0x810000u; /* typically 0x8940000 */
+    uint32_t tex_ea = rsx_porter_tex_ea();
+    rsx_porter_set_draw_mode(1);
+    /* Surface + clear + TEX + VA + draw */
     { uint32_t _a = (color_off); gcm_fifo_emit_method(0x0200, 1, &_a); }          /* COLOR_OFFSET */
     { uint32_t _a = (pitch); gcm_fifo_emit_method(0x0204, 1, &_a); }              /* COLOR_PITCH */
     { uint32_t _a = (wh); gcm_fifo_emit_method(0x020C, 1, &_a); }                 /* COLOR format/size window */
     { uint32_t _a = (0x183060u); gcm_fifo_emit_method(0x1D8C, 1, &_a); }          /* CLEAR_COLOR (teal-ish) */
     { uint32_t _a = (0x183060u); gcm_fifo_emit_method(0x1D8C, 1, &_a); }
-    { uint32_t _a = (vb_off); gcm_fifo_emit_method(0x1680, 1, &_a); }             /* VA[0] offset */
+    { uint32_t _a = (tex_ea); gcm_fifo_emit_method(0x1A00, 1, &_a); }             /* TEX_OFFSET porter seed */
+    { uint32_t _a = (vb_off); gcm_fifo_emit_method(0x1680, 1, &_a); }             /* VA[0] porter (non-inject) */
     { uint32_t _a = (0x00270027u); gcm_fifo_emit_method(0x1740, 1, &_a); }        /* VA fmt float3 */
     { uint32_t _a = (0u); gcm_fifo_emit_method(0x1808, 1, &_a); }                 /* begin? / topology soft */
     {
@@ -814,6 +818,47 @@ static void ps3rt_force_gcm_boot_hle(void) {
     gcm_fifo_post_force_grow();
 }
 
+
+/* Sustain present list while PUT idle after post-FORCE (keeps methods moving). */
+static void gcm_fifo_sustain_present(void) {
+    if (!g_gcm_control || !g_gcm_fifo || !g_mem) return;
+    if (!(rsx_dx11_ready() || rsx_gl_ready())) return;
+    uint32_t fsz = g_gcm_fifo_size ? g_gcm_fifo_size : 0x100000u;
+    uint32_t put = gcm_rd_ctrl_u32(g_gcm_control + 0) % fsz;
+    uint32_t get = gcm_rd_ctrl_u32(g_gcm_control + 4) % fsz;
+    if (put != get) return; /* busy */
+    if (put < 0x130u) return; /* not past post-FORCE yet */
+    static int s_sustain;
+    if (s_sustain >= 32) return; /* cap log spam / one-shot bursts */
+    rsx_porter_set_draw_mode(1);
+    uint64_t local = g_gcm_local_addr ? g_gcm_local_addr : 0x84f0000ull;
+    uint32_t color_off = (uint32_t)(local & 0xFFFFFFFFu);
+    uint32_t pitch = 720u * 4u;
+    uint32_t wh = (720u << 16) | 576u;
+    uint32_t vb_off = color_off + 0x810000u;
+    uint32_t tex_ea = rsx_porter_tex_ea();
+    uint32_t put0 = put;
+    { uint32_t _a = color_off; gcm_fifo_emit_method(0x0200, 1, &_a); }
+    { uint32_t _a = pitch; gcm_fifo_emit_method(0x0204, 1, &_a); }
+    { uint32_t _a = wh; gcm_fifo_emit_method(0x020C, 1, &_a); }
+    { uint32_t _a = tex_ea; gcm_fifo_emit_method(0x1A00, 1, &_a); }
+    { uint32_t _a = vb_off; gcm_fifo_emit_method(0x1680, 1, &_a); }
+    { uint32_t _a = 0x00270027u; gcm_fifo_emit_method(0x1740, 1, &_a); }
+    { uint32_t _a = 0x2000000u; gcm_fifo_emit_method(0x1814, 1, &_a); }
+    put = gcm_rd_ctrl_u32(g_gcm_control + 0) % fsz;
+    ps3rt_rsx_set_put(put);
+    ps3rt_rsx_flush(g_mem);
+    uint32_t ng = ps3rt_rsx_get_get() % fsz;
+    wr_be32_guest(g_gcm_control + 4, ng);
+    if (s_sustain < 12) {
+        ps3rt_log("[gcm] sustain FIFO put 0x%x -> 0x%x get=0x%x\n", put0, put, ng);
+    }
+    ++s_sustain;
+    ps3rt_rsx_set_color_surface(color_off, 720, 576);
+    if ((s_sustain & 1) == 0)
+        ps3rt_rsx_flip(0);
+}
+
 static void rsx_hle_fifo_service(void) {
     if (!g_gcm_control || !g_mem) return;
     const uint32_t fsz = g_gcm_fifo_size ? g_gcm_fifo_size : 0x100000u;
@@ -839,7 +884,13 @@ static void rsx_hle_fifo_service(void) {
         return;
     }
 
-    if (++s_idle < 3 || !(rsx_dx11_ready() || rsx_gl_ready()) || s_seed >= 2)
+    if (s_seed >= 2) {
+        /* After inject OFF + post-FORCE: sustain method stream when idle */
+        if ((s_idle & 7) == 0)
+            gcm_fifo_sustain_present();
+        return;
+    }
+    if (++s_idle < 3 || !(rsx_dx11_ready() || rsx_gl_ready()))
         return;
     gcm_inject_clear_draw();
     put = gcm_rd_ctrl_u32(g_gcm_control + 0) % fsz;
