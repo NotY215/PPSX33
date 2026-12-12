@@ -561,6 +561,11 @@ static void gcm_fifo_decode_range(uint32_t from_off, uint32_t to_off) {
 }
 
 /* After FORCE: emit a real method stream past current PUT so RSX is not inject-only. */
+extern "C" void rsx_porter_set_draw_mode(int on);
+extern "C" uint32_t rsx_porter_tex_ea(void);
+extern "C" void rsx_porter_bind_color_surface(uint32_t color_off, uint32_t pitch, uint32_t w, uint32_t h);
+extern "C" uint32_t rsx_porter_last_color_offset(void);
+
 static void gcm_fifo_post_force_grow(void) {
     static int s_once = 0;
     if (s_once) return;
@@ -583,6 +588,7 @@ static void gcm_fifo_post_force_grow(void) {
     uint32_t vb_off = color_off + 0x810000u; /* typically 0x8940000 */
     uint32_t tex_ea = rsx_porter_tex_ea();
     rsx_porter_set_draw_mode(1);
+    rsx_porter_bind_color_surface(color_off, pitch, 720, 576);
     /* Surface + clear + TEX + VA + draw */
     { uint32_t _a = (color_off); gcm_fifo_emit_method(0x0200, 1, &_a); }          /* COLOR_OFFSET */
     { uint32_t _a = (pitch); gcm_fifo_emit_method(0x0204, 1, &_a); }              /* COLOR_PITCH */
@@ -593,10 +599,8 @@ static void gcm_fifo_post_force_grow(void) {
     { uint32_t _a = (vb_off); gcm_fifo_emit_method(0x1680, 1, &_a); }             /* VA[0] porter (non-inject) */
     { uint32_t _a = (0x00270027u); gcm_fifo_emit_method(0x1740, 1, &_a); }        /* VA fmt float3 */
     { uint32_t _a = (0u); gcm_fifo_emit_method(0x1808, 1, &_a); }                 /* begin? / topology soft */
-    {
-        uint32_t draw_arg = 0x2000000u; /* mode + count style used by inject */
-        { uint32_t _a = (draw_arg); gcm_fifo_emit_method(0x1814, 1, &_a); }       /* DRAW_ARRAYS-ish */
-    }
+    { uint32_t _a = (color_off); gcm_fifo_emit_method(0x0200, 1, &_a); }          /* re-emit COLOR before draw */
+    { uint32_t _a = (0x2000000u); gcm_fifo_emit_method(0x1814, 1, &_a); }       /* DRAW_ARRAYS-ish */
     { uint32_t _a = (0u); gcm_fifo_emit_method(0x1808, 1, &_a); }
     /* NOP pad + label ref */
     { uint32_t _a = (0u); gcm_fifo_emit_method(0x0100, 1, &_a); }
@@ -832,18 +836,22 @@ static void gcm_fifo_sustain_present(void) {
     if (s_sustain >= 32) return; /* cap log spam / one-shot bursts */
     rsx_porter_set_draw_mode(1);
     uint64_t local = g_gcm_local_addr ? g_gcm_local_addr : 0x84f0000ull;
-    uint32_t color_off = (uint32_t)(local & 0xFFFFFFFFu);
+    uint32_t color_off = rsx_porter_last_color_offset();
+    if (!color_off) color_off = (uint32_t)(local & 0xFFFFFFFFu);
     uint32_t pitch = 720u * 4u;
     uint32_t wh = (720u << 16) | 576u;
-    uint32_t vb_off = color_off + 0x810000u;
+    uint32_t vb_off = (uint32_t)((local + 0x810000u) & 0xFFFFFFFFu);
     uint32_t tex_ea = rsx_porter_tex_ea();
+    /* Stabilize color surface before every sustained 0x1814 */
+    rsx_porter_bind_color_surface(color_off, pitch, 720, 576);
     uint32_t put0 = put;
-    { uint32_t _a = color_off; gcm_fifo_emit_method(0x0200, 1, &_a); }
+    { uint32_t _a = color_off; gcm_fifo_emit_method(0x0200, 1, &_a); } /* COLOR_OFFSET */
     { uint32_t _a = pitch; gcm_fifo_emit_method(0x0204, 1, &_a); }
     { uint32_t _a = wh; gcm_fifo_emit_method(0x020C, 1, &_a); }
     { uint32_t _a = tex_ea; gcm_fifo_emit_method(0x1A00, 1, &_a); }
     { uint32_t _a = vb_off; gcm_fifo_emit_method(0x1680, 1, &_a); }
     { uint32_t _a = 0x00270027u; gcm_fifo_emit_method(0x1740, 1, &_a); }
+    { uint32_t _a = color_off; gcm_fifo_emit_method(0x0200, 1, &_a); } /* re-emit COLOR before draw */
     { uint32_t _a = 0x2000000u; gcm_fifo_emit_method(0x1814, 1, &_a); }
     put = gcm_rd_ctrl_u32(g_gcm_control + 0) % fsz;
     ps3rt_rsx_set_put(put);

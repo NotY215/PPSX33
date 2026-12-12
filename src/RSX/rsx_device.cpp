@@ -10,6 +10,7 @@
 #include "rsx_draw_batch.h"
 #include "rsx_sw_render.h"
 #include "texture_stream/rsx_texture_seed.h"
+#include "porter/rsx_porter_draw.h"
 #include "texture_stream/rsx_texture_stream.h"
 #include "present_host/rsx_present_host.h"
 #include "rsx_surface_fmt.h"
@@ -92,13 +93,7 @@ static int g_gfx_api = 0; /* 0=OpenGL 4.5  1=DirectX 11 */
 static rsx_tex_stream g_tex_stream;
 static int g_draw_count = 0;
 static int g_guest_real_draws = 0; /* draws with count!=3 or non-inject signature */
-static int g_porter_draw_mode = 0; /* 1 = post-FORCE / sustained FIFO draws count as non-inject */
-static uint32_t g_porter_tex_ea = 0x8A00000u; /* guest EA for bound host-seed albedo */
 static int g_porter_tex_bound = 0;
-
-extern "C" void rsx_porter_set_draw_mode(int on) { g_porter_draw_mode = on ? 1 : 0; }
-extern "C" int  rsx_porter_draw_mode(void) { return g_porter_draw_mode; }
-extern "C" uint32_t rsx_porter_tex_ea(void) { return g_porter_tex_ea; }
 
 struct Nv4097Capture {
     uint32_t va_offset[8];
@@ -204,20 +199,20 @@ static void rsx_host_sw_draw(uint8_t* mem, uint32_t arg) {
     uint32_t tex = rsx_tex_stream_host_offset(&g_tex_stream);
     if (!tex) tex = g_rsx.tex_offset & 0x7FFFFFFFu;
     /* Porter host-seed EA: treat as seed albedo (non-zero tex_offset for logs/state). */
-    int use_porter_seed = (tex == g_porter_tex_ea) || g_porter_draw_mode;
+    int use_porter_seed = (tex == rsx_porter_tex_ea()) || rsx_porter_draw_mode();
     if (tex && !use_porter_seed)
         rsx_sw_set_tex0(&g_sw, tex, g_tex_stream.pitch, g_tex_stream.width, g_tex_stream.height, g_tex_stream.format);
     else {
         const uint8_t* seedp = 0; int sw = 0, sh = 0;
         if (rsx_texture_seed_get_rgba(&seedp, &sw, &sh, 0, 0) && seedp && sw > 0) {
-            g_rsx.tex_offset = g_porter_tex_ea;
-            g_nv4097.tex_offset = g_porter_tex_ea;
-            rsx_sw_set_tex0(&g_sw, g_porter_tex_ea, (uint32_t)sw, (uint32_t)sh, 0, 0);
+            g_rsx.tex_offset = rsx_porter_tex_ea();
+            g_nv4097.tex_offset = rsx_porter_tex_ea();
+            rsx_sw_set_tex0(&g_sw, rsx_porter_tex_ea(), (uint32_t)sw, (uint32_t)sh, 0, 0);
             g_porter_tex_bound = 1;
             static int s_ptex;
             if (s_ptex < 8) {
                 ps3rt_log("[rsx] porter-tex bind ea=0x%x seed=%dx%d color=0x%x\n",
-                          g_porter_tex_ea, sw, sh, (unsigned)g_rsx.color_offset);
+                          rsx_porter_tex_ea(), sw, sh, (unsigned)g_rsx.color_offset);
                 ++s_ptex;
             }
         } else if (tex && !use_porter_seed) {
@@ -969,10 +964,10 @@ static void rsx_fifo_decode_word(uint8_t* mem, uint32_t method, uint32_t arg) {
             {
                 /* Seed inject: 3 verts @ 0x8930000. Porter/post-FORCE uses other VA or flag. */
                 int is_inject = (dc == 3 && (g_va_offset[0] & 0x7fffffffu) == 0x8930000u
-                                 && !g_porter_draw_mode);
-                if (g_porter_draw_mode || !is_inject) {
+                                 && !rsx_porter_draw_mode());
+                if (rsx_porter_draw_mode() || !is_inject) {
                     ++g_guest_real_draws;
-                    if (g_porter_draw_mode)
+                    if (rsx_porter_draw_mode())
                         nv4097_log_snapshot("porter-draw");
                     else
                         nv4097_log_snapshot("guest-draw");
